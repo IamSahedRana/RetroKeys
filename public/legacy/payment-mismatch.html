@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Payment (bKash) · RetroKeys</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#1F2937',
+        'on-navy': '#FFFFFF',
+        'navy-hover': '#27313F',
+        'sky-blue': '#29A9E0',
+        'on-sky-blue': '#001E2C',
+        'light-blue': '#E6F4FC',
+        'on-light-blue': '#111827',
+        'panel-grey': '#F5F5F5',
+        'on-panel-grey': '#111827',
+        'backdrop-grey': '#F3F4F6',
+        'star-gold': '#FFC107',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'bkash-pink': '#E2136E',
+        'bkash-tint': '#FDF2F8',
+        'success': '#166534',
+        'success-tint': '#DCFCE7',
+        'amber': '#B45309',
+        'amber-tint': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'thumb': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'video': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'section': '56px',
+        'section-desktop': '96px',
+      },
+      fontFamily: {
+        'wordmark': ['"Poppins"', 'sans-serif'],
+        'brand': ['"Poppins"', 'sans-serif'],
+        'display': ['"Poppins"', 'sans-serif'],
+        'section': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'caption': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark-desktop': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'brand-wordmark': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-hero': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-hero-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.96px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'accordion-expand': '250ms',
+        'sticky-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'accordion-expand': '0ms',
+        'sticky-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'accordion-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sticky-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FFFFFF; color: #111827; }
+    .shadow-soft { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); }
+    .shadow-sticky { box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TOP BAR: Back arrow, "Payment", progress "1 Details ✓" (green) — "2 Payment" (active) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <a href="Checkout.html" aria-label="Back to delivery details" class="w-9 h-9 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">Payment</h1>
+        <span class="w-9" aria-hidden="true"></span>
+      </div>
+
+      <nav aria-label="Checkout steps" class="flex items-center justify-center gap-md">
+        <a href="Checkout.html" class="flex items-center gap-xs">
+          <span class="w-6 h-6 rounded-full bg-success-tint text-success font-label text-label-sm flex items-center justify-center">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check</span>
+          </span>
+          <span class="font-label text-label-md text-success" data-design-text-token="label-md">Details</span>
+        </a>
+        <div class="w-8 border-t-2 border-success"></div>
+        <div class="flex items-center gap-xs">
+          <span class="w-6 h-6 rounded-full bg-navy text-on-navy font-label text-label-sm flex items-center justify-center">2</span>
+          <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Payment</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-lg flex-1">
+
+      <!-- AMOUNT CARD (CENTERED) -->
+      <section aria-label="Amount to pay" class="bg-panel-grey border border-outline-variant rounded-md py-xl px-lg flex flex-col items-center text-center gap-xs">
+        <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Amount to pay</span>
+        <span class="font-display text-display-hero text-navy tabular-nums" data-design-text-token="display-hero">৳699</span>
+        <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Full preorder payment · delivery included</span>
+      </section>
+
+      <!-- PAYMENT METHOD SELECTOR (ONE OPTION, SELECTED) -->
+      <section aria-label="Payment method" class="flex flex-col gap-sm">
+        <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Payment method</h2>
+        <div class="border-2 border-bkash-pink bg-bkash-tint rounded-DEFAULT p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <!-- Pink bKash logo mark -->
+            <div class="w-10 h-10 rounded-DEFAULT bg-surface border border-bkash-pink/20 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.2 3L6.4 10.6L11.8 11.4L12.2 3Z" fill="#E2136E"></path>
+                <path d="M12.6 3.5L12.2 11.4L18.4 8.2L12.6 3.5Z" fill="#E2136E" fill-opacity="0.82"></path>
+                <path d="M6.4 11.2L3.5 16.5L11.2 15.2L11.8 12L6.4 11.2Z" fill="#E2136E" fill-opacity="0.9"></path>
+                <path d="M12.3 12L11.6 15.8L16.5 20.5L19.6 14.2L12.3 12Z" fill="#E2136E"></path>
+              </svg>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">bKash</span>
+          </div>
+          <!-- Radio checked -->
+          <span class="w-5 h-5 rounded-full border-2 border-bkash-pink flex items-center justify-center shrink-0" role="radio" aria-checked="true" aria-label="bKash selected">
+            <span class="w-2.5 h-2.5 rounded-full bg-bkash-pink"></span>
+          </span>
+        </div>
+        <p class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Currently we accept bKash only.</p>
+      </section>
+
+      <!-- HOW TO PAY CARD -->
+      <section aria-label="How to pay" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md shadow-soft">
+        <h2 class="font-title text-title-md text-navy" data-design-text-token="title-md">How to pay</h2>
+        <ol class="flex flex-col gap-md">
+          <li class="flex items-start gap-md">
+            <span class="w-6 h-6 rounded-full bg-bkash-pink text-surface font-label text-label-sm flex items-center justify-center shrink-0">1</span>
+            <span class="font-body text-body-sm text-on-surface pt-0.5" data-design-text-token="body-sm">Open your bKash app or dial <strong class="font-semibold text-navy">*247#</strong></span>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-6 h-6 rounded-full bg-bkash-pink text-surface font-label text-label-sm flex items-center justify-center shrink-0">2</span>
+            <span class="font-body text-body-sm text-on-surface pt-0.5" data-design-text-token="body-sm">Choose <strong class="font-semibold text-navy">&#34;Send Money&#34;</strong></span>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-6 h-6 rounded-full bg-bkash-pink text-surface font-label text-label-sm flex items-center justify-center shrink-0">3</span>
+            <div class="flex flex-col gap-sm flex-1 min-w-0">
+              <span class="font-body text-body-sm text-on-surface pt-0.5" data-design-text-token="body-sm">Send exactly <strong class="font-semibold text-navy tabular-nums">৳699</strong> to our number:</span>
+              <!-- Big number box with Copy button -->
+              <div class="bg-panel-grey border border-outline-variant rounded-DEFAULT p-md flex items-center justify-between gap-sm">
+                <div class="flex flex-col">
+                  <span id="bkash-target-number" class="font-title text-title-md text-navy tabular-nums tracking-wide" data-design-text-token="title-md">01312548959</span>
+                  <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Personal · RetroKeys</span>
+                </div>
+                <button type="button" id="copy-btn" onclick="copyBkashNumber()" class="px-md py-sm rounded-sm bg-navy hover:bg-navy-hover text-on-navy font-label text-label-sm flex items-center gap-xs shrink-0 transition-colors duration-state-change">
+                  <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                  <span id="copy-label" data-design-text-token="label-sm">Copy</span>
+                </button>
+              </div>
+            </div>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-6 h-6 rounded-full bg-bkash-pink text-surface font-label text-label-sm flex items-center justify-center shrink-0">4</span>
+            <span class="font-body text-body-sm text-on-surface pt-0.5" data-design-text-token="body-sm">Use reference: your mobile number</span>
+          </li>
+          <li class="flex items-start gap-md">
+            <span class="w-6 h-6 rounded-full bg-bkash-pink text-surface font-label text-label-sm flex items-center justify-center shrink-0">5</span>
+            <span class="font-body text-body-sm text-on-surface pt-0.5" data-design-text-token="body-sm">Copy the Transaction ID (TrxID) from the bKash SMS</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- PAYMENT VERIFICATION INPUTS -->
+      <form id="payment-form" onsubmit="handlePaymentSubmit(event)" novalidate class="flex flex-col gap-lg">
+
+        <!-- bKash number you paid from -->
+        <div class="flex flex-col gap-xs">
+          <label for="payer-bkash" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">bKash number you paid from</label>
+          <input id="payer-bkash" type="tel" inputmode="numeric" maxlength="11" required placeholder="01XXXXXXXXX" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy tabular-nums">
+        </div>
+
+        <!-- Transaction ID (TrxID) -->
+        <div class="flex flex-col gap-xs">
+          <label for="trx-id" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Transaction ID (TrxID)</label>
+          <input id="trx-id" type="text" maxlength="12" required oninput="this.value = this.value.toUpperCase()" placeholder="e.g. 8N7A6B5C4D" aria-describedby="trx-helper" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md uppercase tracking-wider text-on-surface placeholder:normal-case placeholder:tracking-normal placeholder:text-on-surface-secondary/70 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy">
+          <p id="trx-helper" class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">10 characters, found in your bKash SMS</p>
+        </div>
+
+        <!-- Preorder Checkbox (always ticked) -->
+        <label for="preorder-confirm" class="flex items-start gap-sm cursor-default">
+          <input id="preorder-confirm" type="checkbox" checked required onchange="this.checked = true" class="mt-0.5 w-5 h-5 rounded-sm border-navy text-navy focus:ring-navy shrink-0">
+          <span class="font-body text-body-sm text-on-surface leading-snug" data-design-text-token="body-sm">
+            I understand this is a preorder. Delivery in 4–7 days after payment verification.
+          </span>
+        </label>
+
+      </form>
+
+      <!-- GREY REASSURANCE PANEL WITH SHIELD ICON -->
+      <div class="bg-panel-grey border border-outline-variant rounded-DEFAULT p-md flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+        <p class="font-body text-body-sm text-on-panel-grey leading-snug" data-design-text-token="body-sm">
+          If we can&#39;t deliver, your ৳699 is refunded to your bKash in full.
+        </p>
+      </div>
+
+    </main>
+
+    <!-- STICKY BOTTOM NAVY BUTTON -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant shadow-sticky px-lg py-md z-30">
+      <button type="submit" form="payment-form" class="w-full h-[48px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Submit payment &amp; place order</span>
+      </button>
+    </div>
+
+    <!-- Confirmation modal -->
+    <div id="order-modal" class="fixed inset-0 z-50 bg-navy/60 hidden items-center justify-center p-lg">
+      <div class="w-full max-w-[340px] bg-surface rounded-md p-xl flex flex-col items-center text-center gap-md shadow-soft">
+        <span class="w-12 h-12 rounded-full bg-success-tint text-success flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </span>
+        <h3 class="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">Order submitted!</h3>
+        <p id="modal-summary" class="font-body text-body-sm text-on-surface-secondary text-pretty" data-design-text-token="body-sm">
+          We received your bKash TrxID. We&#39;ll verify your ৳699 payment and confirm via SMS shortly.
+        </p>
+        <a href="../product-page/RetroAudioRecorder.html" class="w-full h-[44px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Back to RetroKeys</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Subtle toast -->
+    <div id="toast" class="fixed top-[72px] left-1/2 -translate-x-1/2 z-50 bg-navy text-on-navy px-lg py-sm rounded-full font-label text-label-md shadow-soft opacity-0 pointer-events-none transition-opacity duration-state-change whitespace-nowrap">
+      Copied
+    </div>
+  </div>
+
+  <script>
+    function copyBkashNumber() {
+      const num = document.getElementById('bkash-target-number').textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).catch(() => {});
+      }
+      const label = document.getElementById('copy-label');
+      const icon = document.getElementById('copy-icon');
+      label.textContent = 'Copied';
+      icon.textContent = 'check';
+      showToast('bKash number copied');
+      clearTimeout(window._copyTimer);
+      window._copyTimer = setTimeout(() => {
+        label.textContent = 'Copy';
+        icon.textContent = 'content_copy';
+      }, 1800);
+    }
+
+    function handlePaymentSubmit(e) {
+      e.preventDefault();
+      const payer = document.getElementById('payer-bkash');
+      const trx = document.getElementById('trx-id');
+      const confirmBox = document.getElementById('preorder-confirm');
+
+      if (!/^01[3-9]\d{8}$/.test(payer.value.trim())) {
+        payer.focus();
+        showToast('Enter a valid 11-digit bKash number');
+        return;
+      }
+      if (trx.value.trim().length < 8) {
+        trx.focus();
+        showToast('Enter your bKash Transaction ID');
+        return;
+      }
+      if (!confirmBox.checked) {
+        confirmBox.focus();
+        showToast('Please confirm the preorder terms');
+        return;
+      }
+
+      window.location.href = 'OrderReceived.html';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+  </script>
+
+
+</body></html>

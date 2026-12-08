@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Issue — Payment Not Found · RetroKeys</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#1F2937',
+        'on-navy': '#FFFFFF',
+        'navy-hover': '#27313F',
+        'sky-blue': '#29A9E0',
+        'on-sky-blue': '#001E2C',
+        'light-blue': '#E6F4FC',
+        'on-light-blue': '#111827',
+        'panel-grey': '#F5F5F5',
+        'on-panel-grey': '#111827',
+        'backdrop-grey': '#F3F4F6',
+        'star-gold': '#FFC107',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'bkash-pink': '#E2136E',
+        'bkash-tint': '#FDF2F8',
+        'success': '#166534',
+        'success-tint': '#DCFCE7',
+        'amber': '#B45309',
+        'amber-tint': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'thumb': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'video': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'section': '56px',
+        'section-desktop': '96px',
+      },
+      fontFamily: {
+        'wordmark': ['"Poppins"', 'sans-serif'],
+        'brand': ['"Poppins"', 'sans-serif'],
+        'display': ['"Poppins"', 'sans-serif'],
+        'section': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'caption': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark-desktop': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'brand-wordmark': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-hero': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-hero-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.96px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'accordion-expand': '250ms',
+        'sticky-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'accordion-expand': '0ms',
+        'sticky-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'accordion-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sticky-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FFFFFF; color: #111827; }
+    .shadow-soft { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex items-center justify-between">
+      <a href="OrderReceived.html" aria-label="Back to order status" class="w-9 h-9 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">Order RK-1042</span>
+      <span class="w-9" aria-hidden="true"></span>
+    </header>
+
+    <main class="px-lg py-2xl flex flex-col gap-xl flex-1 justify-between">
+
+      <div class="flex flex-col gap-xl">
+        <!-- WARNING HEADER -->
+        <section aria-label="Payment verification issue" class="flex flex-col items-center text-center gap-md pt-sm">
+          <div class="w-20 h-20 rounded-full bg-amber-tint border border-amber/20 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[40px] text-amber" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h1 class="font-headline text-headline-md text-navy text-balance" data-design-text-token="headline-md">We couldn&#39;t verify your payment</h1>
+            <p class="font-body text-body-sm text-on-surface-secondary text-pretty" data-design-text-token="body-sm">
+              The TrxID <strong class="font-semibold text-on-surface tabular-nums">8N7A6B5C4D</strong> didn&#39;t match our bKash records. Please check and resubmit within 24 hours or your preorder will be cancelled.
+            </p>
+          </div>
+        </section>
+
+        <!-- ORDER & TRXID RESUBMIT CARD -->
+        <form id="resubmit-form" onsubmit="handleResubmit(event)" novalidate class="bg-panel-grey border border-outline-variant rounded-md p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <label for="trx-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Transaction ID (TrxID)</label>
+            <input id="trx-input" type="text" maxlength="12" required value="8N7A6B5C4D" oninput="this.value = this.value.toUpperCase()" placeholder="e.g. 8N7A6B5C4D" aria-describedby="trx-helper" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md uppercase tracking-wider text-on-surface focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy tabular-nums">
+            <p id="trx-helper" class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">10 characters, found in your bKash SMS</p>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <button type="submit" class="w-full h-[48px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Resubmit TrxID</span>
+            </button>
+            <button type="button" onclick="openWhatsAppToast()" class="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">WhatsApp support</span>
+            </button>
+          </div>
+        </form>
+
+        <a href="../product-page/RetroAudioRecorder.html" class="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Continue shopping</span>
+        </a>
+      </div>
+
+      <!-- Subtle toast -->
+      <div id="toast" class="fixed top-[72px] left-1/2 -translate-x-1/2 z-50 bg-navy text-on-navy px-lg py-sm rounded-full font-label text-label-md shadow-soft opacity-0 pointer-events-none transition-opacity duration-state-change whitespace-nowrap">
+        Submitted
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function handleResubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('trx-input');
+      const val = input.value.trim();
+      if (val.length < 8) {
+        input.focus();
+        showToast('Enter a valid bKash TrxID');
+        return;
+      }
+      showToast('TrxID ' + val + ' resubmitted for verification');
+      setTimeout(() => {
+        window.location.href = 'OrderReceived.html';
+      }, 1100);
+    }
+
+    function openWhatsAppToast() {
+      showToast('Opening RetroKeys WhatsApp support');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+  </script>
+
+
+</body></html>

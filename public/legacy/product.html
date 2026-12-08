@@ -1,0 +1,1157 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retro Audio recorder — RetroKeys</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#1F2937',
+        'on-navy': '#FFFFFF',
+        'navy-hover': '#27313F',
+        'sky-blue': '#29A9E0',
+        'on-sky-blue': '#001E2C',
+        'light-blue': '#E6F4FC',
+        'on-light-blue': '#111827',
+        'panel-grey': '#F5F5F5',
+        'on-panel-grey': '#111827',
+        'backdrop-grey': '#F3F4F6',
+        'star-gold': '#FFC107',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'bkash-pink': '#E2136E',
+        'bkash-tint': '#FDF2F8',
+        'success': '#166534',
+        'success-tint': '#DCFCE7',
+        'amber': '#B45309',
+        'amber-tint': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'thumb': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'video': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'section': '56px',
+        'section-desktop': '96px',
+      },
+      fontFamily: {
+        'wordmark': ['"Poppins"', 'sans-serif'],
+        'brand': ['"Poppins"', 'sans-serif'],
+        'display': ['"Poppins"', 'sans-serif'],
+        'section': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'caption': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark-desktop': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'brand-wordmark': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-hero': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-hero-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.96px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'accordion-expand': '250ms',
+        'sticky-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'accordion-expand': '0ms',
+        'sticky-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'accordion-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sticky-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FFFFFF; color: #111827; }
+    .shadow-soft { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+    .shadow-sticky { box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    details summary::-webkit-details-marker { display: none; }
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 18s linear infinite;
+    }
+    .accordion-item[data-open="false"] .accordion-content {
+      display: none;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      display: block;
+    }
+    @keyframes truck-drive {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(3px); }
+    }
+    .animate-truck {
+      animation: truck-drive 1.6s ease-in-out infinite;
+    }
+    @keyframes credit-shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .animate-credit-shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(140,210,244,0.18) 50%, rgba(255,255,255,0.06) 100%);
+      background-size: 200% 100%;
+      animation: credit-shimmer 3.2s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-truck, .animate-credit-shimmer { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[390px] mx-auto bg-surface min-h-[884px] relative overflow-x-hidden pb-[88px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. ANNOUNCEMENT MARQUEE -->
+    <div class="w-full h-[40px] bg-navy text-on-navy overflow-hidden flex items-center">
+      <div class="marquee-track">
+        <span class="font-label text-label-md px-xl whitespace-nowrap" data-design-text-token="label-md">Only 5 left  |  COD available  |  4 to 7 days delivery time</span>
+        <span class="font-label text-label-md px-xl whitespace-nowrap" data-design-text-token="label-md">Only 5 left  |  COD available  |  4 to 7 days delivery time</span>
+        <span class="font-label text-label-md px-xl whitespace-nowrap" data-design-text-token="label-md">Only 5 left  |  COD available  |  4 to 7 days delivery time</span>
+        <span class="font-label text-label-md px-xl whitespace-nowrap" data-design-text-token="label-md">Only 5 left  |  COD available  |  4 to 7 days delivery time</span>
+      </div>
+    </div>
+
+    <!-- 2. HEADER -->
+    <header class="w-full h-[64px] bg-surface px-lg flex items-center justify-between border-b border-outline-variant">
+      <a href="#top" class="font-brand text-brand-wordmark text-navy" data-design-text-token="brand-wordmark">RetroKeys</a>
+      <a href="#order-tracking" class="bg-light-blue border border-sky-blue text-navy rounded-full px-md py-xs inline-flex items-center gap-xs hover:bg-sky-blue/20 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
+        <span class="font-label text-label-md text-navy whitespace-nowrap" data-design-text-token="label-md">Track Order</span>
+      </a>
+    </header>
+
+    <main id="top" class="flex flex-col">
+
+      <!-- 3. HERO GALLERY -->
+      <section aria-label="Product gallery" class="w-full">
+        <div class="relative w-full h-[330px] bg-backdrop-grey overflow-hidden">
+          <div id="hero-track" class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
+            <!-- Slide 1 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrADag7sLZqa_bZjOE1gNh2goPihvzm3ys0Z60asbGngNGTmuxfHslJeqgPavKtkPvP4mX06PhkjG1iJPdvTh_aWJabunCgpgoFcYqJsmkcdp8feGf2H6PylOCv3scV-4xY5LvDyQKGDtU5V-jY5d_NhTrdPFFjvCnJshqYZ9nPrDDt0Ua492LeW6Dt8EDmFkSBANPy4w28jes_aUbXg5v39c5X8QYs3mJn32_gatAQuJy9d4w" alt="Burgundy and baby-blue Retro Audio recorder keychains — Buy 1 get 1 FREE" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 2 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsGnzm0bJbg-x7nxC6oOoLhOTuL-Cgf6_XIPkoU6tmUtTwMqE7jA8bDUICOModngU1swHP08Zn2NzHRF1d_KEmF63OMua8yYqv1eUF1RzRhQHml6e8nVp2bYhdd9YedHqTyPKuYi7XOiU1LwepWdvTSChq-a8__eKvy5FmUgBoxOt9Rabk93IKuerymYd3fsOHVq-VmBqz1Lv95pJkNLWMCZi-LX1ZeBOhQKXs6boMIOtHCBIlqDb4DA7yXcc" alt="Sound Recorder — up to 15 sec" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 3 -->
+            <div class="w-full h-full shrink-0 snap-center relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcduQh3dZN93TeW8uf7xED7-9ig8pjAy9MqqJ5lKZctt5za5f78qnrXh8sRGdwiIrpbaHVZS2qYOUHM-ZWjb1gFiW0fQcBsIHoYtTe0DkyY2j-KPxr0erfuzsUpkd6vFWN7D4ZMxSrOLgEjhz78xSM0S89GPRAYQD5-KgDr5B-8qNThJ35VD4tG5EnTs-ZJovjkG8cYp08HaAs-BN1Ie8QhliueRFE9AM9kINlNvj54qoumVPH_Q" alt="Burgundy and baby-blue Retro Audio recorder keychains" class="w-full h-full object-cover">
+            </div>
+            <!-- Slide 4 -->
+            <div class="w-full h-full shrink-0 snap-center relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC91XSDO_WsaR83gyDlxgkfHsDDJyFXZ7dqbtRkN5G7KUrfs4399KoMhlr8dFSpO7lhbYIxrGzV9UfLUqtgBiWPlN_M6tV6yhKYMzSl4zIyd6pRgOPmAbiDwoP-NFUBYeZ7q6KCM4JZ0nbGyCuasTPIy0BNz9EqrlYtnM97vhQrCvgQEU-ZPAhUbS1GBEdopztmYwh4OohqLdtAUH2orB31e6MYF5FH9I_ORnsC2WOMRYJVGRZSXX8H4a0" alt="Blue recorder inside bulk plastic packs" class="w-full h-full object-cover">
+            </div>
+            <!-- Slide 5 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBksEHnrUjEWT7Pu6zDyCWbX0j8ZgLEUkJNXviBwq3PdMCANRChxFrXQnKXL33A1kcynIN5waEhhCe8X1uwp7X04gNgTZlesj5Q0oT6IBxDe4HAe_1CTyUiKxps4wCoaEZr-yMkhF0_IpaVMDUDF7RpqGW0e0Q1vE-XeYFcg1-KFn07yhuaWDMhJ2WnK1mfnpzdFUnh1ESK8yaOMAuPaAYLXY95ybdhw38kkC6IbtVTiE-uXRmQSHOv8Ug" alt="Retro Audio recorder dimensions: 5.5cm x 4.1cm x 2.2cm" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 6 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrARfz_eDqzfZurWz98rIja-AZn4EzcNIirS-z7b-TMy9KNRT4sU0fdCmzkbKzw7brWl8KBatO4iM2lJTOthjzkCMGGNj6DFTCriQiYl2Qh1xcQ7ZBAKfNOLyQ6Jj-U5qB9yiHb4Uh-bDVOmkErYQ0Z1ZdJDvjj-1KmmCAJkbwL5So6BfmFCPtjzb7JzUNaKW3mTCgJgOvfMr3_EKQ23i-KpUqYtFEDE8eqZbHPqLa2mPEGR6--PqZDL9obg6xE" alt="Long press to record" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 7 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhvhZGWlOPLo1KMePoaQAt5BsAcKtx93GkiFIot-1eaCliaub8VM4m8KBhpMV7VQviqisuh5Uf_2t3HArpqsUWtRVp1speUDEFLpH3cqnOAleklAuK5fgbm_zPAcB82Dwnuykedz26nxFbSUgM97gC9cnJS1dhRrtg_CoDe0bVE1ywGlS33DPjKGVtqVwp3mGb6MPR0egpHDvBEo0ogcUUjJBam2i0badvfAvHXcGV3HZU8tc6kg" alt="Click to play audio" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 8 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4Gloh6WqoQpqOmF4TZUW1vnV9KpcPtFcnQX_mVFdWkkpaGE28Ysmojs-3FD9JeuuGEN1P97zAcCEf9XnKd2TLm9C-wDgYj1ZH_OPsNf3Sp6EKWg2VzsemOaATm3BdS3U65MGZpXmzrSQr7sU-RxdAzxUfa0N22HI-rYrJkfgQZiKTgl0cywpmNuJRvPrYJy86rL86stQj_cmjg1tfY3fftaIsgHs-h3fSg_e-DAxrZhdTvRhxAFNpzUU" alt="Burgundy Retro Audio recorder front view" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 9 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDP_xw5zrIGIYNloRiNUANsg_gSEr36gR70cUbsuXNjIv7NiESqfuR-lBU78217Tpp65Dz7bX46mDj1guONMXaTX8HhKL4ZXturjnJx-BlJGkCigC6p0Aszt6oQJtty4DR76Vq7JoC-cNOZhhn8YFH7EN6yqzYoLJPO-IwLUekTXTKDKJH8FcPFK99hJ_INWMmCNCnrGRiDRxllJSdW75FDzmN_W94BxqqO8BX-JnkKK7jXKaWO50sn" alt="Baby-blue Retro Audio recorder angled view" class="w-full h-full object-contain">
+            </div>
+            <!-- Slide 10 -->
+            <div class="w-full h-full shrink-0 snap-center relative bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7YKkZ4oSZMzDo6AVq39MAXzypRWfUIYJ2h3PK4ksBjeP5KV6wo8t-w8-g7XF8DVRLXEo5V-S2Uudq-_ieZuMXa17xk7a1gzpNYqex8dtPCvSCAqVwCzmhl7PKHbi7GXentf5XDhNMwZ0xMAsLDKfEjZGTzXawVGjIrPDSN_wBDNwp-HYbFB4EjaRDylnpBQEH1DtJ8jlzG8MT6S15Cs9HFI-XwS5mpeO-RWWxNh5ZDZ7eZsGfpefV" alt="Key chain, cassette, and retro recorder parts diagram" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Left/Right 36px dark translucent chevrons -->
+          <button type="button" aria-label="Previous image" onclick="stepHero(-1)" class="absolute left-sm top-1/2 -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/60 text-on-navy flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <button type="button" aria-label="Next image" onclick="stepHero(1)" class="absolute right-sm top-1/2 -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/60 text-on-navy flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- 10 pagination dots -->
+        <div id="hero-dots" class="flex items-center justify-center gap-1.5 py-md">
+          <button type="button" onclick="goHero(0)" aria-label="Slide 1" class="w-2 h-2 rounded-full bg-navy"></button>
+          <button type="button" onclick="goHero(1)" aria-label="Slide 2" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(2)" aria-label="Slide 3" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(3)" aria-label="Slide 4" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(4)" aria-label="Slide 5" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(5)" aria-label="Slide 6" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(6)" aria-label="Slide 7" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(7)" aria-label="Slide 8" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(8)" aria-label="Slide 9" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+          <button type="button" onclick="goHero(9)" aria-label="Slide 10" class="w-1.5 h-1.5 rounded-full bg-outline"></button>
+        </div>
+
+        <!-- Thumbnail strip -->
+        <div class="relative px-lg flex items-center">
+          <button type="button" aria-label="Scroll thumbnails left" onclick="scrollThumbs(-1)" class="w-6 h-6 shrink-0 flex items-center justify-center text-navy">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <div id="thumb-strip" class="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs flex-1">
+            <button type="button" onclick="goHero(0)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border-2 border-navy">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrADag7sLZqa_bZjOE1gNh2goPihvzm3ys0Z60asbGngNGTmuxfHslJeqgPavKtkPvP4mX06PhkjG1iJPdvTh_aWJabunCgpgoFcYqJsmkcdp8feGf2H6PylOCv3scV-4xY5LvDyQKGDtU5V-jY5d_NhTrdPFFjvCnJshqYZ9nPrDDt0Ua492LeW6Dt8EDmFkSBANPy4w28jes_aUbXg5v39c5X8QYs3mJn32_gatAQuJy9d4w" alt="Thumbnail 1" class="w-full h-full object-cover">
+            </button>
+            <button type="button" onclick="goHero(1)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsGnzm0bJbg-x7nxC6oOoLhOTuL-Cgf6_XIPkoU6tmUtTwMqE7jA8bDUICOModngU1swHP08Zn2NzHRF1d_KEmF63OMua8yYqv1eUF1RzRhQHml6e8nVp2bYhdd9YedHqTyPKuYi7XOiU1LwepWdvTSChq-a8__eKvy5FmUgBoxOt9Rabk93IKuerymYd3fsOHVq-VmBqz1Lv95pJkNLWMCZi-LX1ZeBOhQKXs6boMIOtHCBIlqDb4DA7yXcc" alt="Thumbnail 2" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(2)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcduQh3dZN93TeW8uf7xED7-9ig8pjAy9MqqJ5lKZctt5za5f78qnrXh8sRGdwiIrpbaHVZS2qYOUHM-ZWjb1gFiW0fQcBsIHoYtTe0DkyY2j-KPxr0erfuzsUpkd6vFWN7D4ZMxSrOLgEjhz78xSM0S89GPRAYQD5-KgDr5B-8qNThJ35VD4tG5EnTs-ZJovjkG8cYp08HaAs-BN1Ie8QhliueRFE9AM9kINlNvj54qoumVPH_Q" alt="Thumbnail 3" class="w-full h-full object-cover">
+            </button>
+            <button type="button" onclick="goHero(3)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC91XSDO_WsaR83gyDlxgkfHsDDJyFXZ7dqbtRkN5G7KUrfs4399KoMhlr8dFSpO7lhbYIxrGzV9UfLUqtgBiWPlN_M6tV6yhKYMzSl4zIyd6pRgOPmAbiDwoP-NFUBYeZ7q6KCM4JZ0nbGyCuasTPIy0BNz9EqrlYtnM97vhQrCvgQEU-ZPAhUbS1GBEdopztmYwh4OohqLdtAUH2orB31e6MYF5FH9I_ORnsC2WOMRYJVGRZSXX8H4a0" alt="Thumbnail 4" class="w-full h-full object-cover">
+            </button>
+            <button type="button" onclick="goHero(4)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBksEHnrUjEWT7Pu6zDyCWbX0j8ZgLEUkJNXviBwq3PdMCANRChxFrXQnKXL33A1kcynIN5waEhhCe8X1uwp7X04gNgTZlesj5Q0oT6IBxDe4HAe_1CTyUiKxps4wCoaEZr-yMkhF0_IpaVMDUDF7RpqGW0e0Q1vE-XeYFcg1-KFn07yhuaWDMhJ2WnK1mfnpzdFUnh1ESK8yaOMAuPaAYLXY95ybdhw38kkC6IbtVTiE-uXRmQSHOv8Ug" alt="Thumbnail 5" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(5)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrARfz_eDqzfZurWz98rIja-AZn4EzcNIirS-z7b-TMy9KNRT4sU0fdCmzkbKzw7brWl8KBatO4iM2lJTOthjzkCMGGNj6DFTCriQiYl2Qh1xcQ7ZBAKfNOLyQ6Jj-U5qB9yiHb4Uh-bDVOmkErYQ0Z1ZdJDvjj-1KmmCAJkbwL5So6BfmFCPtjzb7JzUNaKW3mTCgJgOvfMr3_EKQ23i-KpUqYtFEDE8eqZbHPqLa2mPEGR6--PqZDL9obg6xE" alt="Thumbnail 6" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(6)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhvhZGWlOPLo1KMePoaQAt5BsAcKtx93GkiFIot-1eaCliaub8VM4m8KBhpMV7VQviqisuh5Uf_2t3HArpqsUWtRVp1speUDEFLpH3cqnOAleklAuK5fgbm_zPAcB82Dwnuykedz26nxFbSUgM97gC9cnJS1dhRrtg_CoDe0bVE1ywGlS33DPjKGVtqVwp3mGb6MPR0egpHDvBEo0ogcUUjJBam2i0badvfAvHXcGV3HZU8tc6kg" alt="Thumbnail 7" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(7)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4Gloh6WqoQpqOmF4TZUW1vnV9KpcPtFcnQX_mVFdWkkpaGE28Ysmojs-3FD9JeuuGEN1P97zAcCEf9XnKd2TLm9C-wDgYj1ZH_OPsNf3Sp6EKWg2VzsemOaATm3BdS3U65MGZpXmzrSQr7sU-RxdAzxUfa0N22HI-rYrJkfgQZiKTgl0cywpmNuJRvPrYJy86rL86stQj_cmjg1tfY3fftaIsgHs-h3fSg_e-DAxrZhdTvRhxAFNpzUU" alt="Thumbnail 8" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(8)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDP_xw5zrIGIYNloRiNUANsg_gSEr36gR70cUbsuXNjIv7NiESqfuR-lBU78217Tpp65Dz7bX46mDj1guONMXaTX8HhKL4ZXturjnJx-BlJGkCigC6p0Aszt6oQJtty4DR76Vq7JoC-cNOZhhn8YFH7EN6yqzYoLJPO-IwLUekTXTKDKJH8FcPFK99hJ_INWMmCNCnrGRiDRxllJSdW75FDzmN_W94BxqqO8BX-JnkKK7jXKaWO50sn" alt="Thumbnail 9" class="w-full h-full object-contain">
+            </button>
+            <button type="button" onclick="goHero(9)" class="thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant bg-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7YKkZ4oSZMzDo6AVq39MAXzypRWfUIYJ2h3PK4ksBjeP5KV6wo8t-w8-g7XF8DVRLXEo5V-S2Uudq-_ieZuMXa17xk7a1gzpNYqex8dtPCvSCAqVwCzmhl7PKHbi7GXentf5XDhNMwZ0xMAsLDKfEjZGTzXawVGjIrPDSN_wBDNwp-HYbFB4EjaRDylnpBQEH1DtJ8jlzG8MT6S15Cs9HFI-XwS5mpeO-RWWxNh5ZDZ7eZsGfpefV" alt="Thumbnail 10" class="w-full h-full object-contain">
+            </button>
+          </div>
+          <button type="button" aria-label="Scroll thumbnails right" onclick="scrollThumbs(1)" class="w-6 h-6 shrink-0 flex items-center justify-center text-navy">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. PRODUCT INFO -->
+      <section id="product-info" class="px-lg pt-lg flex flex-col gap-md">
+        <!-- Rating -->
+        <div class="flex items-center gap-xs">
+          <div class="flex items-center text-star-gold" aria-label="5 stars">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+          </div>
+          <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">4.8 - 10+ Reviews</span>
+        </div>
+
+        <!-- H1 -->
+        <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Retro Audio recorder</h1>
+
+        <!-- 3 checklist rows -->
+        <ul class="flex flex-col gap-sm">
+          <li class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[15px] text-navy" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Instant Voice Memos Anytime</span>
+          </li>
+          <li class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[15px] text-navy" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Nostalgic retro design</span>
+          </li>
+          <li class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[15px] text-navy" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Perfect Gift for Any Occasion</span>
+          </li>
+        </ul>
+
+        <!-- Divider heading: BUNDLE & SAVE -->
+        <div class="flex items-center gap-sm pt-xs">
+          <div class="flex-1 h-[1.5px] bg-sky-blue"></div>
+          <span class="font-label text-label-sm text-on-surface uppercase" data-design-text-token="label-sm">BUNDLE &amp; SAVE</span>
+          <div class="flex-1 h-[1.5px] bg-sky-blue"></div>
+        </div>
+
+        <!-- Bundle Card (from component-kit card-interactive-2) -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full min-h-[76px] bg-light-blue border-2 border-sky-blue rounded-DEFAULT px-lg py-md flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-md">
+            <span class="w-4 h-4 rounded-full border-2 border-sky-blue flex items-center justify-center shrink-0">
+              <span class="w-2 h-2 rounded-full bg-sky-blue"></span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-on-light-blue" data-design-text-token="label-lg">BUY 1 GET 1 FREE</span>
+              <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Regular price 999 Tk</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end tabular-nums">
+            <span class="font-title text-title-md text-navy" data-design-text-token="title-md">699 Tk</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary line-through" data-design-text-token="caption-xs">999 Tk</span>
+          </div>
+        </div>
+
+        <!-- Primary CTA: ORDER NOW + WhatsApp Order CTA -->
+        <div id="hero-buy-buttons" class="flex flex-col gap-sm pt-xs">
+          <a href="../checkout/Checkout.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-12 px-2xl bg-navy hover:bg-navy-hover text-on-navy rounded-sm uppercase font-label text-label-lg flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">ORDER NOW</span>
+          </a>
+
+          <a href="https://wa.me/8801700000000?text=Hi%20RetroKeys%2C%20I%20want%20to%20order%20the%20Retro%20Audio%20recorder%20(Buy%201%20Get%201%20FREE%20-%20699%20Tk)." target="_blank" rel="noopener noreferrer" class="w-full min-h-12 px-lg bg-surface hover:bg-success-tint border-2 border-success text-success rounded-sm flex items-center justify-center gap-sm transition-colors duration-state-change ease-state-change">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2ZM17.6 15.93C17.36 16.6 16.21 17.21 15.67 17.29C15.17 17.36 14.54 17.39 13.84 17.17C13.42 17.04 12.88 16.86 12.19 16.56C9.3 15.31 7.41 12.4 7.26 12.2C7.12 12.01 6.08 10.63 6.08 9.2C6.08 7.77 6.83 7.07 7.1 6.78C7.37 6.49 7.68 6.42 7.88 6.42C8.08 6.42 8.27 6.42 8.44 6.43C8.62 6.44 8.86 6.36 9.1 6.94C9.34 7.53 9.93 8.97 10 9.11C10.07 9.25 10.12 9.42 10.02 9.61C9.92 9.81 9.87 9.93 9.73 10.09C9.59 10.25 9.44 10.45 9.31 10.58C9.17 10.72 9.03 10.87 9.19 11.14C9.35 11.41 9.9 12.31 10.71 13.03C11.75 13.96 12.63 14.25 12.91 14.39C13.19 14.53 13.35 14.51 13.52 14.32C13.69 14.13 14.24 13.48 14.43 13.19C14.62 12.9 14.81 12.95 15.08 13.05C15.35 13.15 16.79 13.86 17.08 14C17.37 14.15 17.56 14.22 17.63 14.34C17.71 14.46 17.71 15.05 17.6 15.93Z"></path>
+            </svg>
+            <span class="font-label text-label-lg uppercase" data-design-text-token="label-lg">ORDER VIA WHATSAPP</span>
+          </a>
+          <p class="font-body text-caption-xs text-on-surface-secondary text-center" data-design-text-token="caption-xs">Or tap above to order directly via WhatsApp message</p>
+        </div>
+
+        <!-- Animated Free Delivery Micro-Trust Line -->
+        <div class="w-full py-xs flex items-center justify-center gap-xs text-on-surface-secondary">
+          <span class="material-symbols-outlined text-[16px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
+          <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery · No extra shipping charge</span>
+        </div>
+
+        <!-- Fast Order Progress List -->
+        <div aria-label="Order progress timeline" class="bg-panel-grey border border-outline-variant rounded-md p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Fast Order Progress</span>
+            <span class="px-sm py-0.5 rounded-full bg-light-blue text-navy font-label text-label-sm" data-design-text-token="label-sm">4–7 Days</span>
+          </div>
+          <ol class="flex flex-col">
+            <li class="flex items-start gap-sm pb-md relative">
+              <span class="w-6 h-6 rounded-full bg-success-tint text-success flex items-center justify-center shrink-0 z-10">
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check</span>
+              </span>
+              <div class="w-0.5 bg-success/30 absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Order Placed &amp; Reserved</span>
+                <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Instant confirmation · Today</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-sm pb-md relative">
+              <span class="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">inventory_2</span>
+              </span>
+              <div class="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Audio Tested &amp; Packed</span>
+                <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Within 24 hours of order</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-sm pb-md relative">
+              <span class="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">local_shipping</span>
+              </span>
+              <div class="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Express Courier &amp; SMS Tracking</span>
+                <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Dispatched via Steadfast Express</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-sm relative">
+              <span class="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">home</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Delivered to Your Doorstep</span>
+                <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">4–7 days · 7-day easy replacement</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Thin grey divider -->
+        <hr class="border-outline-variant my-xs">
+
+        <!-- Social-proof pill -->
+        <div class="flex justify-center">
+          <div class="bg-light-blue rounded-full px-xl py-sm inline-flex items-center gap-md">
+            <div class="flex -space-x-2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCJf9AIgWRhPkiJ-MA2-kn0-NyhpHIm1C6BLm-NPcN9p8qjsTszpADdnFSRudkLx6VK3BS-O6yvYCTAmPJlNzJgY9vQBh1OCq3uJ_XiQl1rk9BGNgM-K38qHgJqFMSiUgDZZOob_nF8dCRtZGaAj-STVllfxChnvg3izujI_WNYrTdmicRspG5W6bA8ZGcIja9WWW6pk00z9T2HKyh63LCIbAweX8vTSCpkwu6sQSeUBKej" alt="Customer 1" class="w-8 h-8 rounded-full object-cover border-2 border-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnz36hdzgSC-zepmz4Z8_fHdIyGPaR27bYQRx7HHrFyoqix-yrSOTCMOHg8iAeb2en3CmAxQxQONkP0H6WKEb8dnJTyvpZdqvJ8LAOfoWVZaVnW8dYZTh9vX0DUfZy1CMmBgMQrKtNwKr_E4nRIyrxjxEgwbe1pBKyYGSL4fz4j5IObGjnDIPgUL5R0H9RpmQ6p3AAyr1Sk7lNqpPtJQ96n7lNFCJL0oiFKHPnMPZ3NikV" alt="Customer 2" class="w-8 h-8 rounded-full object-cover border-2 border-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbfy-td8zBjmGyYyyg7HBxZieucVFolgASZ6dtt4RZMbAtBv3CGAcDEVMMDp1B0aIxpSraEOlTgkMIu6clx_k-58EI5CR60PqfRfqIM6OUYQbynvcamUCUS3MANsvaE1kX4IbU1seVNwCmVlv-WQ9yC9HMCb71OvhFKk09FfDqQMd2zA0pL9b2Yi74kh8zmP5UhoFeBuP90r3n7jjli7lFhbyDAEvNb5GMjGq-73PD2Sm_" alt="Customer 3" class="w-8 h-8 rounded-full object-cover border-2 border-surface">
+            </div>
+            <div class="flex flex-col leading-tight">
+              <span class="font-title text-title-sm text-on-light-blue tabular-nums" data-design-text-token="title-sm">25+ orders</span>
+              <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Delivered</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. UGC VIDEO CAROUSEL -->
+      <section aria-label="Customer videos" class="mt-section relative">
+        <div class="relative flex items-center">
+          <div id="ugc-track" class="w-full flex items-center gap-md overflow-x-auto snap-x snap-mandatory no-scrollbar px-[116px] py-xs scroll-smooth">
+            <button type="button" onclick="openUgcVideo(0)" class="ugc-card w-[160px] h-[280px] shrink-0 snap-center rounded-video overflow-hidden relative bg-backdrop-grey opacity-75 transition-opacity duration-state-change cursor-pointer text-left" data-index="0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8U-mQgLxmVXHK_sSJ_MFMslWPTbp7XnZPNiHX9B8DJgHJs8nZsPkiF8yycOWv__cPpy2R3oyWa-HXCFb7u2C71ezb903FfTf1CX6R2GMPwdIIKWwTU-0YsmIfxMx50pIagAHx4e3elkZOXU80Q6G1EdNVG8v-Z0lGP0WvbHp80YHz1gg5JyGpe4spfYdc8h8Ad3E-6RsvUuV0IRkbskO8JHlYn6rXDmUW3WUFQvqx69ZKVeZt" alt="Customer video 1" class="w-full h-full object-cover">
+              <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="w-10 h-10 rounded-full bg-navy/65 text-on-navy flex items-center justify-center shadow-soft">
+                  <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </span>
+            </button>
+            <button type="button" onclick="openUgcVideo(1)" class="ugc-card w-[160px] h-[280px] shrink-0 snap-center rounded-video overflow-hidden relative bg-backdrop-grey transition-opacity duration-state-change cursor-pointer text-left" data-index="1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDPqxPBMz_OY8Sg6IF4eEkltVM-YNNpVbo-tWGStLoX9VKtRuM42xxqs8xi1oYa2qfIaNaZiRov5BTIkIl4sdpwKkRW__uTIF3tDzjoO5i6YDgD4fW36zFpK_fIwARPKqmluhKuazIzeEkHkvRQc-vnqQUMQ4S3eAK2mVgVwV0NMjGgYryApzjvwARGQ-yPs1y6rHw9sm6qcg2CcJ0L4SrG8noBKWieJtb3hLpBmzqwkJSiqQk" alt="Customer video 2" class="w-full h-full object-cover">
+              <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="w-10 h-10 rounded-full bg-navy/65 text-on-navy flex items-center justify-center shadow-soft">
+                  <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </span>
+            </button>
+            <button type="button" onclick="openUgcVideo(2)" class="ugc-card w-[160px] h-[280px] shrink-0 snap-center rounded-video overflow-hidden relative bg-backdrop-grey opacity-75 transition-opacity duration-state-change cursor-pointer text-left" data-index="2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2o-VLe0OC4wdfjxB5wvThmuFbJQyiFyuEr4lwCYcHW5HLl9L369KMowKbVL5cfImyMGkvygK9lnizeN5pMTqDjcx52ayRNr7gEUl_8QHmOQVqX09vBDPl89ruQUo1wQK6aBVPW8qfvFHMi5fwRCLGhnbtQ7vZMc03ltc6zauVXocAtwqRMgrWW6KyqheRHQzg7SdzbWUFsxIvstwVAMP0V-Wb9WDyLZE_mhifj3WTWHRd-6vv" alt="Customer video 3" class="w-full h-full object-cover">
+              <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="w-10 h-10 rounded-full bg-navy/65 text-on-navy flex items-center justify-center shadow-soft">
+                  <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Previous video" onclick="stepUgc(-1)" class="absolute left-sm top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-navy/55 text-on-navy flex items-center justify-center z-10">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <button type="button" aria-label="Next video" onclick="stepUgc(1)" class="absolute right-sm top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-navy/55 text-on-navy flex items-center justify-center z-10">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- 3 pagination dots -->
+        <div id="ugc-dots" class="flex items-center justify-center gap-sm mt-md">
+          <button type="button" onclick="goUgc(0)" aria-label="Video 1" class="w-2 h-2 rounded-full bg-outline"></button>
+          <button type="button" onclick="goUgc(1)" aria-label="Video 2" class="w-2.5 h-2.5 rounded-full bg-navy"></button>
+          <button type="button" onclick="goUgc(2)" aria-label="Video 3" class="w-2 h-2 rounded-full bg-outline"></button>
+        </div>
+      </section>
+
+      <!-- 6. SECOND MARQUEE -->
+      <div class="mt-section w-full h-[48px] bg-navy text-on-navy overflow-hidden flex items-center">
+        <div class="marquee-track">
+          <span class="font-title text-title-md px-xl whitespace-nowrap" data-design-text-token="title-md">Buy ANY 2 keychains @ Tk 999  |  Any 3 @ Tk 1499</span>
+          <span class="font-title text-title-md px-xl whitespace-nowrap" data-design-text-token="title-md">Buy ANY 2 keychains @ Tk 999  |  Any 3 @ Tk 1499</span>
+          <span class="font-title text-title-md px-xl whitespace-nowrap" data-design-text-token="title-md">Buy ANY 2 keychains @ Tk 999  |  Any 3 @ Tk 1499</span>
+          <span class="font-title text-title-md px-xl whitespace-nowrap" data-design-text-token="title-md">Buy ANY 2 keychains @ Tk 999  |  Any 3 @ Tk 1499</span>
+        </div>
+      </div>
+
+      <!-- 7. INFO ACCORDION PANEL -->
+      <section aria-label="Product details" class="mt-section mx-lg bg-panel-grey rounded-lg p-md flex flex-col divide-y divide-outline-variant">
+        <!-- Row 1 -->
+        <div class="accordion-item" data-open="false">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px] text-on-panel-grey shrink-0" aria-hidden="true">inventory_2</span>
+              <span class="acc-label font-title text-title-sm text-on-panel-grey" data-design-text-token="title-sm">What&#39;s in the Box ( Free gift )</span>
+            </div>
+            <span class="acc-chev material-symbols-outlined text-[20px] text-on-panel-grey transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-sm pb-md flex flex-col gap-xs font-body text-body-sm text-on-surface-secondary">
+              <p data-design-text-token="body-sm">Inside the package you will receive :</p>
+              <ul class="list-disc pl-lg">
+                <li>1 × Retro music recorder</li>
+              </ul>
+              <p data-design-text-token="body-sm">and as a special bonus:</p>
+              <ul class="list-disc pl-lg">
+                <li>1 Free Keychain attached 🎁</li>
+                <li>1 Free surprise gift ( on order above Tk 1999 ) 🎁</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="accordion-item" data-open="false">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px] text-on-panel-grey shrink-0" aria-hidden="true">straighten</span>
+              <span class="acc-label font-title text-title-sm text-on-panel-grey" data-design-text-token="title-sm">Sizing information</span>
+            </div>
+            <span class="acc-chev material-symbols-outlined text-[20px] text-on-panel-grey transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-sm pb-md flex flex-col gap-xs font-body text-body-sm text-on-surface-secondary">
+              <p data-design-text-token="body-sm">Dimensions are mentioned below :</p>
+              <ul class="list-disc pl-lg tabular-nums">
+                <li>Length : 5.5 cm</li>
+                <li>Height : 4.1 cm</li>
+                <li>Breadth : 2.2 cm</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="accordion-item" data-open="false">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px] text-on-panel-grey shrink-0" aria-hidden="true">local_shipping</span>
+              <span class="acc-label font-title text-title-sm text-on-panel-grey" data-design-text-token="title-sm">Insured &amp; tackable Shipping</span>
+            </div>
+            <span class="acc-chev material-symbols-outlined text-[20px] text-on-panel-grey transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-sm pb-md flex flex-col gap-sm font-body text-body-sm text-on-surface-secondary">
+              <p data-design-text-token="body-sm">Your order will be processed within 24 to 48 business hours.</p>
+              <p data-design-text-token="body-sm">Once shipped, you will receive a tracking number so you can follow your package at every step until it arrives at your door.</p>
+              <p data-design-text-token="body-sm">All orders are fully insured, giving you complete peace of mind from the moment you place your order until it is safely delivered.</p>
+              <p data-design-text-token="body-sm">The estimated delivery time is between 2 and 8 days, depending on your location.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FEATURE BLOCKS (a, b, c) -->
+      <section aria-label="How it works" class="mt-section px-lg flex flex-col gap-section">
+        <!-- a) How to record audio ? -->
+        <div class="flex flex-col gap-md">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">How to record audio ?</h2>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Simply press and hold the record button and speak your message (up to 15 seconds), then release to stop.</p>
+          <div class="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrARfz_eDqzfZurWz98rIja-AZn4EzcNIirS-z7b-TMy9KNRT4sU0fdCmzkbKzw7brWl8KBatO4iM2lJTOthjzkCMGGNj6DFTCriQiYl2Qh1xcQ7ZBAKfNOLyQ6Jj-U5qB9yiHb4Uh-bDVOmkErYQ0Z1ZdJDvjj-1KmmCAJkbwL5So6BfmFCPtjzb7JzUNaKW3mTCgJgOvfMr3_EKQ23i-KpUqYtFEDE8eqZbHPqLa2mPEGR6--PqZDL9obg6xE" alt="Long press to record" class="w-full h-[280px] object-contain">
+          </div>
+        </div>
+
+        <!-- b) How to play audio ? -->
+        <div class="flex flex-col gap-md">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">How to play audio ?</h2>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Press the play button once to instantly replay your recorded audio.</p>
+          <div class="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhvhZGWlOPLo1KMePoaQAt5BsAcKtx93GkiFIot-1eaCliaub8VM4m8KBhpMV7VQviqisuh5Uf_2t3HArpqsUWtRVp1speUDEFLpH3cqnOAleklAuK5fgbm_zPAcB82Dwnuykedz26nxFbSUgM97gC9cnJS1dhRrtg_CoDe0bVE1ywGlS33DPjKGVtqVwp3mGb6MPR0egpHDvBEo0ogcUUjJBam2i0badvfAvHXcGV3HZU8tc6kg" alt="Click to play audio" class="w-full h-[280px] object-contain">
+          </div>
+        </div>
+
+        <!-- c) Compact & Pocket Sized (image first) -->
+        <div class="flex flex-col gap-md">
+          <div class="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7YKkZ4oSZMzDo6AVq39MAXzypRWfUIYJ2h3PK4ksBjeP5KV6wo8t-w8-g7XF8DVRLXEo5V-S2Uudq-_ieZuMXa17xk7a1gzpNYqex8dtPCvSCAqVwCzmhl7PKHbi7GXentf5XDhNMwZ0xMAsLDKfEjZGTzXawVGjIrPDSN_wBDNwp-HYbFB4EjaRDylnpBQEH1DtJ8jlzG8MT6S15Cs9HFI-XwS5mpeO-RWWxNh5ZDZ7eZsGfpefV" alt="Key chain, cassette, and retro recorder parts" class="w-full h-[300px] object-contain">
+          </div>
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Compact &amp; Pocket Sized</h2>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Small enough to fit in your palm, this lightweight mini recorder clips onto your keys or bag effortlessly, making it the perfect grab-and-go gadget for everyday use without any added bulk!</p>
+        </div>
+      </section>
+
+      <!-- 9. CUSTOMER FEEDBACK -->
+      <section id="reviews" aria-label="Customer Feedback" class="mt-section flex flex-col gap-lg">
+        <h2 class="font-headline text-headline-lg text-on-surface text-center px-lg" data-design-text-token="headline-lg">Customer Feedback</h2>
+        <div class="relative">
+          <div id="reviews-track" class="flex gap-md overflow-x-auto snap-x snap-mandatory px-lg pb-sm no-scrollbar scroll-smooth">
+          <!-- Review 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[290px] shrink-0 snap-start bg-surface rounded-md p-lg shadow-soft flex flex-col gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDYJ9_E_rYzfARbKq85Lhlir_Ex_9uSkRD40kSJu1MhWUEkPxpvqIiYK2zGbG2K7neBSniHaC5V90G8zx7UDS3E_cshziJczoIr5md5wgwqqoEaypiR6slpmNl9x6jJHnoXop1EDswmwUyVE4a6H1c8V2S7TlfbA2wpaBwCUQKGdrr2gL2v08PugijpqP8_fcpX0cCcg9z2xUZi9JuDkyQTq4P_i9KlBTqM-UrQMcp6hKUQ-nCRsA" alt="Rahul V. photo" class="w-full h-[215px] object-cover rounded-DEFAULT">
+            <div class="flex items-center gap-xs text-star-gold" aria-label="5 stars">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Rahul V.</h3>
+            <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">this is actually fun 😂 Voice record karke friends ko sunaya… sab has rahe the. Bas recording thodi short hai but kaam chal jata hai.</p>
+          </article>
+
+          <!-- Review 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[290px] shrink-0 snap-start bg-surface rounded-md p-lg shadow-soft flex flex-col gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsatKIO4xbIAGZ606z4BfOzmESZjDZBANPer5BYOuQu4WPnbnuNghtG_1tABCQwTuR1mvwZ6eOhsXkYbTEahxS3ysh_B0sHXS_62XDEbnqr10PgWW0Tbh4XcDmFGSAixsrQeiw7aXaNIp0NQHOTY6xYBzPnE2XO_Q7-BgZ8k1azN7wuRfbjA6tU2A_1_zzkY2zSHssSX8DmS17Fpzb87LkTtk65s7cx-kOeRkKJfZiO5NCbrrd" alt="Aman G. photo" class="w-full h-[215px] object-cover rounded-DEFAULT">
+            <div class="flex items-center gap-xs text-star-gold" aria-label="5 stars">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Aman G.</h3>
+            <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Pretty unique product. Keys ke saath carry karna easy hai. Recording ka concept mast hai,</p>
+          </article>
+
+          <!-- Review 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[290px] shrink-0 snap-start bg-surface rounded-md p-lg shadow-soft flex flex-col gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCCyiAOgKuY4by0Z0VPhkGxWTjKNOdzDbyowKGzyxi084NqPRY63yhw3L7feGViCzkz4uRfLcZM6ZG-nKFz7VaJfwNpJdJ0K6trlD3_d5IhKm4icxTxRxK3XawugVP_gCOXy6EDwJWoAymDf5Pmq3V0A6RGmSo6j7dMPjdeDbakXZmkIS2mzPNmkPcwLn4yf16p0G08CQIxYGb0Tou9XqS6ccORYo3MYxyTRNaa0CDRST31Cv7Z" alt="Karan M. photo" class="w-full h-[215px] object-cover rounded-DEFAULT">
+            <div class="flex items-center gap-xs text-star-gold" aria-label="4 stars">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px] text-outline" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Karan M.</h3>
+            <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Quality expected se better nikli. Speaker loud enough hai for small device.</p>
+          </article>
+
+          <!-- Review 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[290px] shrink-0 snap-start bg-surface rounded-md p-lg shadow-soft flex flex-col gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBQlOE7Eq9YJdOyL7AWO515H26EUQzoBFDy1m6uL-02txFA0GBN9GzfciHEoP8rW5FepvugqyssWnE-Vf0SecBXAo5KsayHzNPAcYOIhXsDwHjk4-48y5AjGwY6QQ0E7kBY_vA06OQpN6bqI_WGdPk5q-hQ0XxGbJrcDIRW1ZAFnb_QQyOpEtKvhIU4RvXY4iWNZZKm6Qr8zbG1W7kZ95rpHP2LFKpYbv8dNoXiK5q0sRkAV6QlXA" alt="Arjun K. photo" class="w-full h-[215px] object-cover rounded-DEFAULT">
+            <div class="flex items-center gap-xs text-star-gold" aria-label="5 stars">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Arjun K.</h3>
+            <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Bought it for myself but now my sister stole it 😅 It&#39;s addictive to record random things. Sound decent hai considering size.</p>
+          </article>
+
+          <!-- Review 5 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[290px] shrink-0 snap-start bg-surface rounded-md p-lg shadow-soft flex flex-col gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBuDUom99bVDA5qBF2lv0i_mh5_UYTSlJvKN6WxXsDXe14GEO54DhEkoJLQOQKD5h9y4bfZZZv5LwgpyiuECxTdEXDjFSy4Z3u3kU2IpNEHeuIxY3igl8811ssXCMSz-xBagu6Ji1rgBxyLhNqwqXh80KwUgL7ORTknW_xf4AxBCG-QJhg_yWerA5TzCiJbFTvveHgYTuDUyyw1F_r0X0IyB0fPiotVOC8jhzFYUF_Ay9c5sczjBQyS" alt="Muskan A. photo" class="w-full h-[215px] object-cover rounded-DEFAULT">
+            <div class="flex items-center gap-xs text-star-gold" aria-label="5 stars">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Muskan A.</h3>
+            <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Very different from usual keychains. Cute + useful combo. Bag pe hang karne me bhi achha lagta hai.</p>
+          </article>
+          </div>
+          <button type="button" aria-label="Previous review" onclick="stepReviews(-1)" class="absolute left-sm top-[123px] -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <button type="button" aria-label="Next review" onclick="stepReviews(1)" class="absolute right-sm top-[123px] -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+        <!-- Thin grey scrollbar indicator -->
+        <div class="mx-lg h-[3px] bg-outline-variant rounded-full overflow-hidden">
+          <div id="reviews-progress" class="h-full w-1/3 bg-on-surface-secondary rounded-full transition-transform duration-state-change"></div>
+        </div>
+      </section>
+
+      <!-- 10. DARK FAQ BAND (Wavy top & bottom with translucent grey wave behind) -->
+      <section aria-label="Quick FAQ" class="mt-section relative w-full">
+        <!-- Top waves -->
+        <svg viewBox="0 0 390 36" class="w-full block -mb-px" preserveAspectRatio="none">
+          <path d="M0,12 C95,32 280,0 390,18 L390,36 L0,36 Z" fill="#9CA3AF" fill-opacity="0.35"></path>
+          <path d="M0,20 C110,2 260,34 390,14 L390,36 L0,36 Z" fill="#1F2937"></path>
+        </svg>
+
+        <div class="bg-navy text-on-navy px-lg py-lg">
+          <div class="divide-y divide-on-navy/20">
+            <div class="accordion-item" data-open="false">
+              <button type="button" onclick="toggleDarkAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+                <span class="acc-label font-title text-title-sm text-on-navy" data-design-text-token="title-sm">Does it come with a battery?</span>
+                <span class="acc-chev material-symbols-outlined text-[20px] text-on-navy transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-sm pb-md">
+                  <p class="font-body text-body-sm text-on-navy/90" data-design-text-token="body-sm">Yes, it comes with a built-in battery, so you can use it directly after removing the white strap.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item" data-open="false">
+              <button type="button" onclick="toggleDarkAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+                <span class="acc-label font-title text-title-sm text-on-navy" data-design-text-token="title-sm">How long can I record audio?</span>
+                <span class="acc-chev material-symbols-outlined text-[20px] text-on-navy transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-sm pb-md">
+                  <p class="font-body text-body-sm text-on-navy/90" data-design-text-token="body-sm">You can record up to 10–15 seconds of audio at a time — perfect for short messages, reminders, or fun voice notes.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item" data-open="false">
+              <button type="button" onclick="toggleDarkAccordion(this)" class="w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change">
+                <span class="acc-label font-title text-title-sm text-on-navy" data-design-text-token="title-sm">Can I re-record multiple times?</span>
+                <span class="acc-chev material-symbols-outlined text-[20px] text-on-navy transition-transform duration-accordion-expand shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-sm pb-md">
+                  <p class="font-body text-body-sm text-on-navy/90" data-design-text-token="body-sm">Yes! You can record unlimited times, but your new recording will replace the previous one.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom waves -->
+        <svg viewBox="0 0 390 36" class="w-full block -mt-px" preserveAspectRatio="none">
+          <path d="M0,24 C100,4 280,34 390,16 L390,0 L0,0 Z" fill="#9CA3AF" fill-opacity="0.35"></path>
+          <path d="M0,16 C120,34 270,2 390,22 L390,0 L0,0 Z" fill="#1F2937"></path>
+        </svg>
+      </section>
+
+      <!-- 11. FEATURE BLOCKS continued (d, e) -->
+      <section aria-label="Design and gifting" class="mt-section px-lg flex flex-col gap-section">
+        <!-- d) Minimal, retro design -->
+        <div class="flex flex-col gap-md">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Minimal, retro design</h2>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Styled after the iconic classic cassette player, this charming little keychain brings a wave of nostalgia with its clean, minimalist look. The soft baby blue finish, retro typography, and vintage cassette detailing make it a timeless accessory that stands out from the crowd</p>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4Gloh6WqoQpqOmF4TZUW1vnV9KpcPtFcnQX_mVFdWkkpaGE28Ysmojs-3FD9JeuuGEN1P97zAcCEf9XnKd2TLm9C-wDgYj1ZH_OPsNf3Sp6EKWg2VzsemOaATm3BdS3U65MGZpXmzrSQr7sU-RxdAzxUfa0N22HI-rYrJkfgQZiKTgl0cywpmNuJRvPrYJy86rL86stQj_cmjg1tfY3fftaIsgHs-h3fSg_e-DAxrZhdTvRhxAFNpzUU" alt="Burgundy and baby-blue Retro Audio recorders studio view" class="w-full h-[260px] object-cover rounded-md">
+        </div>
+
+        <!-- e) Perfect Gift Idea (image first) -->
+        <div class="flex flex-col gap-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcduQh3dZN93TeW8uf7xED7-9ig8pjAy9MqqJ5lKZctt5za5f78qnrXh8sRGdwiIrpbaHVZS2qYOUHM-ZWjb1gFiW0fQcBsIHoYtTe0DkyY2j-KPxr0erfuzsUpkd6vFWN7D4ZMxSrOLgEjhz78xSM0S89GPRAYQD5-KgDr5B-8qNThJ35VD4tG5EnTs-ZJovjkG8cYp08HaAs-BN1Ie8QhliueRFE9AM9kINlNvj54qoumVPH_Q" alt="Burgundy and baby-blue cassette recorders studio view" class="w-full h-[260px] object-cover rounded-md">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Perfect Gift Idea</h2>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Whether it&#39;s for a music lover, a nostalgia enthusiast, or just someone who loves unique accessories, this retro mini recorder makes for a thoughtful and fun gift for any occasion.</p>
+        </div>
+      </section>
+
+      <!-- 12. COMPARISON TABLE -->
+      <section aria-label="Comparison" class="mt-section px-lg flex justify-center">
+        <div class="w-full grid grid-cols-[1.35fr_0.95fr_0.7fr] items-stretch gap-sm">
+          <!-- Left labels column -->
+          <div class="flex flex-col">
+            <div class="h-[64px]"></div>
+            <div class="bg-surface rounded-md shadow-soft flex-1 grid grid-rows-3 divide-y divide-outline-variant px-sm">
+              <div class="flex items-center justify-center text-center py-md">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Authentic product guarantee</span>
+              </div>
+              <div class="flex items-center justify-center text-center py-md">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Fast delivery &amp; easy shipping</span>
+              </div>
+              <div class="flex items-center justify-center text-center py-md">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Quick customer support</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center tall navy pill column -->
+          <div class="bg-navy text-on-navy rounded-full py-lg px-sm flex flex-col">
+            <div class="h-[48px] flex flex-col items-center justify-center leading-none mb-xs">
+              <span class="font-brand text-[16px] font-bold">Retro</span>
+              <span class="font-brand text-[16px] font-bold">Keys</span>
+            </div>
+            <div class="flex-1 grid grid-rows-3">
+              <div class="flex items-center justify-center">
+                <span class="w-7 h-7 rounded-full bg-sky-blue flex items-center justify-center">
+                  <svg class="w-4 h-4 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+              <div class="flex items-center justify-center">
+                <span class="w-7 h-7 rounded-full bg-sky-blue flex items-center justify-center">
+                  <svg class="w-4 h-4 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+              <div class="flex items-center justify-center">
+                <span class="w-7 h-7 rounded-full bg-sky-blue flex items-center justify-center">
+                  <svg class="w-4 h-4 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Others column -->
+          <div class="flex flex-col">
+            <div class="h-[64px] flex items-center justify-center">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Others</span>
+            </div>
+            <div class="flex-1 grid grid-rows-3">
+              <div class="flex items-center justify-center">
+                <span class="font-headline text-title-md text-on-surface" aria-label="No">×</span>
+              </div>
+              <div class="flex items-center justify-center">
+                <span class="font-headline text-title-md text-on-surface" aria-label="No">×</span>
+              </div>
+              <div class="flex items-center justify-center">
+                <span class="font-headline text-title-md text-on-surface" aria-label="No">×</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. FAQ CARD -->
+      <section id="faq-card" aria-label="Get the Details Before You buy" class="mt-section mx-lg bg-panel-grey rounded-lg p-xl flex flex-col gap-lg">
+        <h2 class="font-headline text-headline-md text-on-panel-grey text-center text-balance" data-design-text-token="headline-md">Get the Details Before You buy</h2>
+        <div class="divide-y divide-outline-variant">
+          <div class="accordion-item" data-open="false">
+            <button type="button" onclick="togglePlusAccordion(this)" class="w-full flex items-center justify-between gap-md py-md text-left">
+              <span class="font-label text-label-lg text-on-panel-grey" data-design-text-token="label-lg">Is the sound quality actually good?</span>
+              <span class="plus-icon font-headline text-title-md text-on-panel-grey shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pb-md">
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">For such a small device, the audio is surprisingly clear, especially when you speak close to the mic.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" onclick="togglePlusAccordion(this)" class="w-full flex items-center justify-between gap-md py-md text-left">
+              <span class="font-label text-label-lg text-on-panel-grey" data-design-text-token="label-lg">Is it complicated to use?</span>
+              <span class="plus-icon font-headline text-title-md text-on-panel-grey shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pb-md">
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">No learning curve. Within 10 seconds you&#39;ll figure it out— super simple controls.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" onclick="togglePlusAccordion(this)" class="w-full flex items-center justify-between gap-md py-md text-left">
+              <span class="font-label text-label-lg text-on-panel-grey" data-design-text-token="label-lg">Is it worth buying over a normal keychain?</span>
+              <span class="plus-icon font-headline text-title-md text-on-panel-grey shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pb-md">
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Normal keychains = boring / This = functional + emotional + aesthetic / So yes, it&#39;s not just holding keys, it&#39;s creating an experience.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" onclick="togglePlusAccordion(this)" class="w-full flex items-center justify-between gap-md py-md text-left">
+              <span class="font-label text-label-lg text-on-panel-grey" data-design-text-token="label-lg">Why are people buying this right now?</span>
+              <span class="plus-icon font-headline text-title-md text-on-panel-grey shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pb-md">
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Because it hits 3 things together: Nostalgia, Functional gadget, Aesthetic trend</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 15. FOOTER (Wavy top with translucent grey wave behind) -->
+    <footer class="mt-section relative w-full">
+      <svg viewBox="0 0 390 36" class="w-full block -mb-px" preserveAspectRatio="none">
+        <path d="M0,12 C95,32 280,0 390,18 L390,36 L0,36 Z" fill="#9CA3AF" fill-opacity="0.35"></path>
+        <path d="M0,20 C110,2 260,34 390,14 L390,36 L0,36 Z" fill="#1F2937"></path>
+      </svg>
+
+      <div class="bg-navy text-on-navy px-lg pt-lg pb-2xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-sm">
+          <h2 class="font-headline text-headline-md text-on-navy" data-design-text-token="headline-md">Quick links</h2>
+          <nav aria-label="Quick links" class="flex flex-col gap-xs">
+            <a href="#privacy-policy" onclick="showToast(&#39;Privacy policy&#39;)" class="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Privacy policy</a>
+            <a href="#refund-policy" onclick="showToast(&#39;Refund policy&#39;)" class="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Refund policy</a>
+            <a href="#terms-of-service" onclick="showToast(&#39;Terms of service&#39;)" class="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Terms of service</a>
+            <a href="#shipping-policy" onclick="showToast(&#39;Shipping policy&#39;)" class="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Shipping policy</a>
+            <a href="#contact-information" onclick="showToast(&#39;Contact: retrokey@outlook.com&#39;)" class="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Contact information</a>
+          </nav>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <a href="mailto:retrokey@outlook.com" class="font-title text-title-sm text-on-navy underline-offset-4 hover:underline" data-design-text-token="title-sm">retrokey@outlook.com</a>
+          <p class="font-body text-body-sm text-on-navy/90" data-design-text-token="body-sm">Monday to Friday ( 9 AM - 6 PM )</p>
+        </div>
+
+        <div id="order-tracking" class="flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-navy" data-design-text-token="headline-md">Order tracking ID</h2>
+          <p class="font-body text-body-sm text-on-navy/90 text-balance" data-design-text-token="body-sm">Enter your order tracking ID to check your live delivery status.</p>
+          <form onsubmit="handleTrackOrder(event)" class="flex flex-col gap-md">
+            <label class="block">
+              <span class="sr-only">Order tracking ID</span>
+              <input id="tracking-input" type="text" required placeholder="Order tracking ID (e.g. RK-1042)" class="w-full h-[48px] px-lg bg-navy border border-on-navy text-on-navy placeholder:text-on-navy/75 rounded-sm font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-sky-blue">
+            </label>
+            <button type="submit" class="w-full h-[48px] bg-surface text-navy font-title text-title-sm rounded-sm flex items-center justify-center hover:bg-light-blue transition-colors duration-state-change">
+              <span data-design-text-token="title-sm">Track order</span>
+            </button>
+          </form>
+          <div id="tracking-result" class="hidden rounded-sm bg-on-navy/10 border border-sky-blue/50 p-md flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span id="tracking-id-label" class="font-label text-label-md text-sky-blue"></span>
+              <span class="font-label text-label-sm bg-sky-blue text-on-sky-blue px-sm py-0.5 rounded-full">In Transit</span>
+            </div>
+            <p class="font-body text-caption-xs text-on-navy/90">Dispatched from Dhaka Hub · Estimated delivery in 4–7 days (COD).</p>
+          </div>
+        </div>
+
+        <p class="font-body text-caption-xs text-on-navy/80 text-center pt-md leading-relaxed" data-design-text-token="caption-xs">
+          © 2026, RetroKeys
+        </p>
+
+        <div class="flex justify-center pt-xs">
+          <button type="button" onclick="showToast(&#39;Design &amp; Developed by: Abdulla Sahed&#39;)" class="animate-credit-shimmer inline-flex items-center gap-xs px-md py-xs rounded-full border border-on-navy/20 text-on-navy hover:border-sky-blue transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-sky-blue animate-pulse shrink-0" aria-hidden="true"></span>
+            <span class="font-body text-caption-xs text-on-navy/80" data-design-text-token="caption-xs">Design &amp; Developed by:</span>
+            <span class="font-label text-label-sm text-sky-blue" data-design-text-token="label-sm">Abdulla Sahed</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 16. STICKY ELEMENTS -->
+    <!-- Floating WhatsApp "Need help?" button (right side, floating from Order Now downwards) -->
+    <button id="floating-whatsapp" type="button" onclick="showToast(&#39;Opening RetroKeys WhatsApp support&#39;)" aria-label="Need help? Chat on WhatsApp" class="fixed bottom-[84px] right-[calc(50%-195px+16px)] z-40 h-[40px] px-md rounded-full bg-success text-surface shadow-soft inline-flex items-center gap-xs hover:opacity-95 transition-opacity duration-state-change">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2ZM17.6 15.93C17.36 16.6 16.21 17.21 15.67 17.29C15.17 17.36 14.54 17.39 13.84 17.17C13.42 17.04 12.88 16.86 12.19 16.56C9.3 15.31 7.41 12.4 7.26 12.2C7.12 12.01 6.08 10.63 6.08 9.2C6.08 7.77 6.83 7.07 7.1 6.78C7.37 6.49 7.68 6.42 7.88 6.42C8.08 6.42 8.27 6.42 8.44 6.43C8.62 6.44 8.86 6.36 9.1 6.94C9.34 7.53 9.93 8.97 10 9.11C10.07 9.25 10.12 9.42 10.02 9.61C9.92 9.81 9.87 9.93 9.73 10.09C9.59 10.25 9.44 10.45 9.31 10.58C9.17 10.72 9.03 10.87 9.19 11.14C9.35 11.41 9.9 12.31 10.71 13.03C11.75 13.96 12.63 14.25 12.91 14.39C13.19 14.53 13.35 14.51 13.52 14.32C13.69 14.13 14.24 13.48 14.43 13.19C14.62 12.9 14.81 12.95 15.08 13.05C15.35 13.15 16.79 13.86 17.08 14C17.37 14.15 17.56 14.22 17.63 14.34C17.71 14.46 17.71 15.05 17.6 15.93Z"></path>
+      </svg>
+      <span class="font-label text-label-sm" data-design-text-token="label-sm">Need help?</span>
+    </button>
+
+    <!-- Back to top button -->
+    <button id="back-to-top" type="button" aria-label="Back to top" onclick="window.scrollTo({ top: 0, behavior: &#39;smooth&#39; })" class="fixed bottom-[84px] left-[calc(50%-195px+16px)] z-30 w-[44px] h-[44px] rounded-full bg-navy text-on-navy shadow-soft flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-sticky-enter">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">keyboard_arrow_up</span>
+    </button>
+
+    <!-- Sticky bottom bar -->
+    <div id="sticky-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-[72px] bg-surface shadow-sticky px-lg flex items-center justify-between z-30 translate-y-full transition-transform duration-sticky-enter">
+      <div class="flex flex-col">
+        <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Retro Audio recorder</span>
+        <div class="flex items-center gap-xs tabular-nums">
+          <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">699 Tk</span>
+          <span class="font-body text-caption-xs text-on-surface-secondary line-through" data-design-text-token="caption-xs">Tk 999.00</span>
+        </div>
+      </div>
+      <a href="../checkout/Checkout.html" class="w-[108px] h-[44px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center shrink-0">
+        <span data-design-text-token="label-md">Order Now</span>
+      </a>
+    </div>
+
+    <!-- UGC Video Player Modal -->
+    <div id="ugc-modal" class="hidden fixed inset-0 z-50 bg-navy/80 backdrop-blur-sm flex items-center justify-center p-lg" onclick="if(event.target===this) closeUgcVideo()">
+      <div class="w-full max-w-[340px] bg-navy rounded-md overflow-hidden shadow-soft flex flex-col">
+        <div class="relative aspect-[9/16] max-h-[540px] bg-black">
+          <video id="ugc-modal-video" controls playsinline class="w-full h-full object-contain"></video>
+          <button type="button" aria-label="Close video" onclick="closeUgcVideo()" class="absolute top-sm right-sm w-8 h-8 rounded-full bg-navy/80 text-on-navy flex items-center justify-center z-10">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle toast -->
+    <div id="toast" class="fixed top-[60px] left-1/2 -translate-x-1/2 z-50 bg-navy text-on-navy px-lg py-sm rounded-full font-label text-label-md shadow-soft opacity-0 pointer-events-none transition-opacity duration-state-change">
+      Added to cart!
+    </div>
+  </div>
+
+  <script>
+    const heroTrack = document.getElementById('hero-track');
+    const heroDots = document.querySelectorAll('#hero-dots button');
+    const thumbBtns = document.querySelectorAll('.thumb-btn');
+    const thumbStrip = document.getElementById('thumb-strip');
+    let heroIndex = 0;
+
+    function updateHeroUI(idx) {
+      heroIndex = idx;
+      heroDots.forEach((dot, i) => {
+        dot.className = i === idx
+          ? 'w-2 h-2 rounded-full bg-navy'
+          : 'w-1.5 h-1.5 rounded-full bg-outline';
+      });
+      thumbBtns.forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border-2 border-navy'
+          : 'thumb-btn w-[60px] h-[60px] shrink-0 rounded-thumb overflow-hidden border border-outline-variant';
+      });
+    }
+
+    function goHero(idx) {
+      const clamped = Math.max(0, Math.min(9, idx));
+      heroTrack.scrollTo({ left: clamped * heroTrack.clientWidth, behavior: 'smooth' });
+      updateHeroUI(clamped);
+    }
+
+    function stepHero(dir) {
+      goHero((heroIndex + dir + 10) % 10);
+    }
+
+    heroTrack.addEventListener('scroll', () => {
+      const idx = Math.round(heroTrack.scrollLeft / heroTrack.clientWidth);
+      if (idx !== heroIndex && idx >= 0 && idx < 10) updateHeroUI(idx);
+    });
+
+    function scrollThumbs(dir) {
+      thumbStrip.scrollBy({ left: dir * 140, behavior: 'smooth' });
+    }
+
+    // UGC carousel
+    const ugcTrack = document.getElementById('ugc-track');
+    const ugcCards = document.querySelectorAll('.ugc-card');
+    const ugcDots = document.querySelectorAll('#ugc-dots button');
+    let ugcIndex = 1;
+
+    function updateUgcUI(idx) {
+      ugcIndex = idx;
+      ugcCards.forEach((card, i) => {
+        card.classList.toggle('opacity-75', i !== idx);
+      });
+      ugcDots.forEach((dot, i) => {
+        dot.className = i === idx
+          ? 'w-2.5 h-2.5 rounded-full bg-navy'
+          : 'w-2 h-2 rounded-full bg-outline';
+      });
+    }
+
+    function goUgc(idx) {
+      const card = ugcCards[idx];
+      if (!card) return;
+      ugcTrack.scrollTo({
+        left: card.offsetLeft - (ugcTrack.clientWidth - card.clientWidth) / 2,
+        behavior: 'smooth'
+      });
+      updateUgcUI(idx);
+    }
+
+    function stepUgc(dir) {
+      goUgc(Math.max(0, Math.min(2, ugcIndex + dir)));
+    }
+
+    // Center middle UGC card on load
+    window.addEventListener('load', () => {
+      const mid = ugcCards[1];
+      if (mid) {
+        ugcTrack.scrollLeft = mid.offsetLeft - (ugcTrack.clientWidth - mid.clientWidth) / 2;
+      }
+    });
+
+    // Accordions
+    function toggleAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.getAttribute('data-open') === 'true';
+      item.setAttribute('data-open', String(!isOpen));
+      btn.classList.toggle('bg-light-blue', !isOpen);
+      btn.querySelector('.acc-label').classList.toggle('underline', !isOpen);
+      btn.querySelector('.acc-chev').classList.toggle('rotate-180', !isOpen);
+    }
+
+    function toggleDarkAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.getAttribute('data-open') === 'true';
+      item.setAttribute('data-open', String(!isOpen));
+      btn.classList.toggle('bg-navy-hover', !isOpen);
+      btn.querySelector('.acc-label').classList.toggle('underline', !isOpen);
+      btn.querySelector('.acc-chev').classList.toggle('rotate-180', !isOpen);
+    }
+
+    function togglePlusAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.getAttribute('data-open') === 'true';
+      item.setAttribute('data-open', String(!isOpen));
+      btn.querySelector('.plus-icon').textContent = isOpen ? '+' : '×';
+    }
+
+    // Sticky elements after scrolling past hero buy buttons
+    const heroBuy = document.getElementById('hero-buy-buttons');
+    const stickyBar = document.getElementById('sticky-bar');
+    const backToTop = document.getElementById('back-to-top');
+
+    window.addEventListener('scroll', () => {
+      const rect = heroBuy.getBoundingClientRect();
+      const showSticky = rect.bottom < 64;
+      stickyBar.classList.toggle('translate-y-full', !showSticky);
+      backToTop.classList.toggle('opacity-0', !showSticky);
+      backToTop.classList.toggle('pointer-events-none', !showSticky);
+    }, { passive: true });
+
+    // Review scrollbar progress & carousel arrows
+    const reviewsTrack = document.getElementById('reviews-track');
+    const reviewsProgress = document.getElementById('reviews-progress');
+    reviewsTrack.addEventListener('scroll', () => {
+      const maxScroll = reviewsTrack.scrollWidth - reviewsTrack.clientWidth;
+      const pct = maxScroll > 0 ? (reviewsTrack.scrollLeft / maxScroll) * 200 : 0;
+      reviewsProgress.style.transform = `translateX(${pct}%)`;
+    });
+
+    function stepReviews(dir) {
+      const cardStep = 302;
+      const maxScroll = reviewsTrack.scrollWidth - reviewsTrack.clientWidth;
+      if (dir > 0 && reviewsTrack.scrollLeft >= maxScroll - 8) {
+        reviewsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+      } else if (dir < 0 && reviewsTrack.scrollLeft <= 8) {
+        reviewsTrack.scrollTo({ left: maxScroll, behavior: 'smooth' });
+      } else {
+        reviewsTrack.scrollBy({ left: dir * cardStep, behavior: 'smooth' });
+      }
+    }
+
+    // UGC Video Modal Player
+    const ugcVideos = [
+      '../../uploads/0f14c2572d0945d780e32aff72475281-hd-1080-891c40.mp4',
+      '../../uploads/80b20bfe606648f6a05a4f857da49d20-hd-1080-5110db.mp4',
+      '../../uploads/49f77f821a1a40179133c7167c647cdb-hd-1080-b74885.mp4'
+    ];
+
+    function openUgcVideo(idx) {
+      const modal = document.getElementById('ugc-modal');
+      const vid = document.getElementById('ugc-modal-video');
+      vid.src = ugcVideos[idx] || ugcVideos[0];
+      modal.classList.remove('hidden');
+      vid.play().catch(() => {});
+    }
+
+    function closeUgcVideo() {
+      const modal = document.getElementById('ugc-modal');
+      const vid = document.getElementById('ugc-modal-video');
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+      modal.classList.add('hidden');
+    }
+
+    // Live order tracking
+    function handleTrackOrder(e) {
+      e.preventDefault();
+      const input = document.getElementById('tracking-input');
+      const val = (input.value || '').trim().toUpperCase() || 'RK-1042';
+      document.getElementById('tracking-id-label').textContent = 'Order #' + val;
+      document.getElementById('tracking-result').classList.remove('hidden');
+      showToast('Live status updated for #' + val);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+  </script>
+
+
+</body></html>
