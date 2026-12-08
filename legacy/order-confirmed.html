@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Confirmed — Order Successful · RetroKeys</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#1F2937',
+        'on-navy': '#FFFFFF',
+        'navy-hover': '#27313F',
+        'sky-blue': '#29A9E0',
+        'on-sky-blue': '#001E2C',
+        'light-blue': '#E6F4FC',
+        'on-light-blue': '#111827',
+        'panel-grey': '#F5F5F5',
+        'on-panel-grey': '#111827',
+        'backdrop-grey': '#F3F4F6',
+        'star-gold': '#FFC107',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'bkash-pink': '#E2136E',
+        'bkash-tint': '#FDF2F8',
+        'success': '#166534',
+        'success-tint': '#DCFCE7',
+        'amber': '#B45309',
+        'amber-tint': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'thumb': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'video': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'section': '56px',
+        'section-desktop': '96px',
+      },
+      fontFamily: {
+        'wordmark': ['"Poppins"', 'sans-serif'],
+        'brand': ['"Poppins"', 'sans-serif'],
+        'display': ['"Poppins"', 'sans-serif'],
+        'section': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'caption': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark-desktop': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'brand-wordmark': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-hero': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-hero-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.96px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'accordion-expand': '250ms',
+        'sticky-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'accordion-expand': '0ms',
+        'sticky-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'accordion-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sticky-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FFFFFF; color: #111827; }
+    .shadow-soft { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-ping { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col px-lg py-2xl gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- CELEBRATION HEADER: Large green check in circle with subtle confetti -->
+    <header class="flex flex-col items-center text-center gap-md pt-sm">
+      <div class="relative w-28 h-24 flex items-center justify-center">
+        <!-- Subtle confetti SVG -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 112 96" fill="none" aria-hidden="true">
+          <circle cx="16" cy="22" r="3" fill="#29A9E0"></circle>
+          <circle cx="96" cy="20" r="3.5" fill="#FFC107"></circle>
+          <circle cx="12" cy="68" r="2.5" fill="#E2136E"></circle>
+          <circle cx="100" cy="64" r="3" fill="#166534"></circle>
+          <rect x="24" y="8" width="6" height="3" rx="1.5" transform="rotate(-25 24 8)" fill="#FFC107"></rect>
+          <rect x="82" y="10" width="6" height="3" rx="1.5" transform="rotate(30 82 10)" fill="#29A9E0"></rect>
+          <rect x="18" y="78" width="6" height="3" rx="1.5" transform="rotate(20 18 78)" fill="#166534"></rect>
+          <rect x="88" y="76" width="6" height="3" rx="1.5" transform="rotate(-35 88 76)" fill="#E2136E"></rect>
+        </svg>
+        <div class="w-20 h-20 rounded-full bg-success-tint border border-success/20 flex items-center justify-center relative z-10">
+          <span class="material-symbols-outlined text-[42px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg text-navy inline-flex items-center justify-center gap-xs" data-design-text-token="headline-lg">
+          <span>Payment confirmed!</span>
+          <span class="material-symbols-outlined text-[26px] text-amber" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">celebration</span>
+        </h1>
+        <p class="font-body text-body-sm text-on-surface-secondary text-pretty" data-design-text-token="body-sm">
+          Thank you, Rahim. Your Retro Audio recorder is reserved.
+        </p>
+      </div>
+    </header>
+
+    <!-- ORDER ID CARD: "Order RK-1042" with Copy button & green "Confirmed" pill -->
+    <section aria-label="Order ID" class="bg-panel-grey border border-outline-variant rounded-md p-lg flex items-center justify-between gap-sm">
+      <div class="flex flex-col gap-xs">
+        <span class="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">Order <span id="order-id-val">RK-1042</span></span>
+        <div class="flex items-center gap-sm">
+          <span class="px-md py-xs rounded-full bg-success-tint text-success font-label text-label-sm" data-design-text-token="label-sm">Confirmed</span>
+        </div>
+      </div>
+      <button type="button" onclick="copyOrderId()" class="px-md py-sm rounded-sm bg-navy hover:bg-navy-hover text-on-navy font-label text-label-sm flex items-center gap-xs shrink-0 transition-colors duration-state-change">
+        <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+        <span id="copy-label" data-design-text-token="label-sm">Copy</span>
+      </button>
+    </section>
+
+    <!-- HIGHLIGHT CARD IN LIGHT BLUE WITH TRUCK ICON -->
+    <section aria-label="Estimated delivery" class="bg-light-blue border border-sky-blue rounded-md p-lg flex items-center gap-md">
+      <div class="w-10 h-10 rounded-full bg-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[22px] text-navy" aria-hidden="true">local_shipping</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-body text-body-sm text-on-light-blue" data-design-text-token="body-sm">Estimated delivery: 4–7 days</span>
+        <span class="font-title text-title-md text-navy" data-design-text-token="title-md">12 Dec – 15 Dec</span>
+      </div>
+    </section>
+
+    <!-- TIMELINE: Expanded 6-step fast-moving progress list -->
+    <section aria-label="Order progress" class="bg-surface border border-outline-variant rounded-md p-lg shadow-soft flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Order progress</h2>
+        <span class="px-sm py-0.5 rounded-full bg-light-blue text-navy font-label text-label-sm" data-design-text-token="label-sm">Priority Dispatch</span>
+      </div>
+
+      <ol class="flex flex-col">
+        <!-- 1. Order placed ✓ -->
+        <li class="flex items-start gap-md pb-lg relative">
+          <span class="w-6 h-6 rounded-full bg-success-tint text-success flex items-center justify-center shrink-0 z-10">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check</span>
+          </span>
+          <div class="w-0.5 bg-success/30 absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-success" data-design-text-token="title-sm">Order placed ✓</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Instant reservation confirmed</span>
+          </div>
+        </li>
+
+        <!-- 2. Payment verified ✓ -->
+        <li class="flex items-start gap-md pb-lg relative">
+          <span class="w-6 h-6 rounded-full bg-success-tint text-success flex items-center justify-center shrink-0 z-10">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check</span>
+          </span>
+          <div class="w-0.5 bg-success/30 absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-success" data-design-text-token="title-sm">Payment verified ✓</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">bKash TrxID 8N7A6B5C4D matched</span>
+          </div>
+        </li>
+
+        <!-- 3. Quality check & seal ✓ -->
+        <li class="flex items-start gap-md pb-lg relative">
+          <span class="w-6 h-6 rounded-full bg-success-tint text-success flex items-center justify-center shrink-0 z-10">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check</span>
+          </span>
+          <div class="w-0.5 bg-sky-blue/40 absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-success" data-design-text-token="title-sm">Audio &amp; quality checked ✓</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Mic, speaker &amp; battery tested</span>
+          </div>
+        </li>
+
+        <!-- 4. Express packing (active) -->
+        <li class="flex items-start gap-md pb-lg relative">
+          <div class="w-6 h-6 rounded-full bg-light-blue flex items-center justify-center shrink-0 relative z-10">
+            <span class="w-3 h-3 rounded-full bg-sky-blue animate-ping absolute opacity-75" aria-hidden="true"></span>
+            <span class="w-3 h-3 rounded-full bg-sky-blue relative" aria-hidden="true"></span>
+          </div>
+          <div class="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Express packing — in progress</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Ready for dispatch within 24 hours</span>
+          </div>
+        </li>
+
+        <!-- 5. Courier pickup & SMS tracking -->
+        <li class="flex items-start gap-md pb-lg relative">
+          <div class="w-6 h-6 rounded-full bg-panel-grey border border-outline-variant flex items-center justify-center shrink-0 z-10">
+            <span class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+          </div>
+          <div class="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Courier pickup &amp; SMS tracking</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Steadfast Express · Tomorrow</span>
+          </div>
+        </li>
+
+        <!-- 6. Out for delivery -->
+        <li class="flex items-start gap-md relative">
+          <div class="w-6 h-6 rounded-full bg-panel-grey border border-outline-variant flex items-center justify-center shrink-0 z-10">
+            <span class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Delivered to your doorstep</span>
+            <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Est. 12 Dec – 15 Dec</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- RECEIPT CARD -->
+    <section aria-label="Receipt" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+      <h2 class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Receipt</h2>
+      <div class="flex items-center justify-between font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">
+        <span>Retro Audio recorder × 1</span>
+        <span class="font-semibold">৳699</span>
+      </div>
+      <div class="flex items-center justify-between font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">
+        <span>Delivery</span>
+        <span>৳0 (included)</span>
+      </div>
+      <div class="border-t border-outline-variant pt-sm mt-xs flex items-center justify-between">
+        <span class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Paid via bKash ৳699</span>
+        <span class="font-body text-caption-xs text-on-surface-secondary tabular-nums" data-design-text-token="caption-xs">TrxID 8N7A6B5C4D</span>
+      </div>
+    </section>
+
+    <!-- WHAT HAPPENS NEXT -->
+    <section aria-label="What happens next" class="bg-panel-grey border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+      <h2 class="font-title text-title-sm text-navy" data-design-text-token="title-sm">What happens next</h2>
+      <ul class="flex flex-col gap-md">
+        <li class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">inventory_2</span>
+          <span class="font-body text-body-sm text-on-panel-grey leading-snug" data-design-text-token="body-sm">We pack your order</span>
+        </li>
+        <li class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">local_shipping</span>
+          <span class="font-body text-body-sm text-on-panel-grey leading-snug" data-design-text-token="body-sm">Courier picks up and you get a tracking SMS</span>
+        </li>
+        <li class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">verified</span>
+          <span class="font-body text-body-sm text-on-panel-grey leading-snug" data-design-text-token="body-sm">Check the product when it arrives; 7-day replacement if faulty</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- BUTTONS -->
+    <div class="flex flex-col gap-md pt-xs">
+      <a href="TrackOrder.html" class="w-full h-[48px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Track order</span>
+      </a>
+      <a href="../product-page/RetroAudioRecorder.html" class="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Continue shopping</span>
+      </a>
+      <button type="button" onclick="openWhatsAppToast()" class="py-sm text-center font-label text-label-md text-success hover:underline">
+        <span data-design-text-token="label-md">Need help? WhatsApp us</span>
+      </button>
+    </div>
+
+    <!-- Subtle toast -->
+    <div id="toast" class="fixed top-lg left-1/2 -translate-x-1/2 z-50 bg-navy text-on-navy px-lg py-sm rounded-full font-label text-label-md shadow-soft opacity-0 pointer-events-none transition-opacity duration-state-change whitespace-nowrap">
+      Copied
+    </div>
+  </div>
+
+  <script>
+    function copyOrderId() {
+      const id = document.getElementById('order-id-val').textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).catch(() => {});
+      }
+      const label = document.getElementById('copy-label');
+      const icon = document.getElementById('copy-icon');
+      label.textContent = 'Copied';
+      icon.textContent = 'check';
+      showToast('Order ID RK-1042 copied');
+      clearTimeout(window._copyTimer);
+      window._copyTimer = setTimeout(() => {
+        label.textContent = 'Copy';
+        icon.textContent = 'content_copy';
+      }, 1800);
+    }
+
+    function openWhatsAppToast() {
+      showToast('Opening RetroKeys WhatsApp support');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+  </script>
+
+
+</body></html>

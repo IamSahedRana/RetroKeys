@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Delivery details · RetroKeys</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#1F2937',
+        'on-navy': '#FFFFFF',
+        'navy-hover': '#27313F',
+        'sky-blue': '#29A9E0',
+        'on-sky-blue': '#001E2C',
+        'light-blue': '#E6F4FC',
+        'on-light-blue': '#111827',
+        'panel-grey': '#F5F5F5',
+        'on-panel-grey': '#111827',
+        'backdrop-grey': '#F3F4F6',
+        'star-gold': '#FFC107',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'bkash-pink': '#E2136E',
+        'bkash-tint': '#FDF2F8',
+        'success': '#166534',
+        'success-tint': '#DCFCE7',
+        'amber': '#B45309',
+        'amber-tint': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'thumb': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'video': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'section': '56px',
+        'section-desktop': '96px',
+      },
+      fontFamily: {
+        'wordmark': ['"Poppins"', 'sans-serif'],
+        'brand': ['"Poppins"', 'sans-serif'],
+        'display': ['"Poppins"', 'sans-serif'],
+        'section': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'caption': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark-desktop': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'brand-wordmark': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-hero': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-hero-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'section-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.96px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'accordion-expand': '250ms',
+        'sticky-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'accordion-expand': '0ms',
+        'sticky-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'accordion-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sticky-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FFFFFF; color: #111827; }
+    .shadow-soft { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); }
+    .shadow-sticky { box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TOP BAR: Back arrow, "Checkout", and 2-step progress indicator -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <a href="../product-page/RetroAudioRecorder.html" aria-label="Back to product page" class="w-9 h-9 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">Checkout</h1>
+        <span class="w-9" aria-hidden="true"></span>
+      </div>
+
+      <!-- 2-step progress indicator -->
+      <nav aria-label="Checkout steps" class="flex items-center justify-center gap-md">
+        <div class="flex items-center gap-xs">
+          <span class="w-6 h-6 rounded-full bg-navy text-on-navy font-label text-label-sm flex items-center justify-center">1</span>
+          <span class="font-label text-label-md text-navy" data-design-text-token="label-md">Details</span>
+        </div>
+        <div class="w-8 border-t-2 border-outline-variant"></div>
+        <div class="flex items-center gap-xs">
+          <span class="w-6 h-6 rounded-full bg-panel-grey border border-outline-variant text-on-surface-secondary font-label text-label-sm flex items-center justify-center">2</span>
+          <span class="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Payment</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-lg flex-1">
+
+      <!-- COLLAPSIBLE ORDER SUMMARY CARD -->
+      <section aria-label="Order summary" class="bg-panel-grey border border-outline-variant rounded-DEFAULT overflow-hidden">
+        <button type="button" onclick="toggleOrderSummary()" class="w-full p-md flex items-center justify-between gap-md text-left">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-12 h-12 rounded-sm bg-surface border border-outline-variant overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAa_PJp6Tm57maexFDifhnsSVxilMT91jHspXM2zZoRjuVm6exkbMqX2bVAWIL5laPVnIB2iSyo5hanWpbnOLjSJFw8qXbJz2H5CWieg3m8B-KaZVdGkHYZz5sD3qxcZvrGp-7E-EdyZuC7EUv7SM1oJLBJusWz2hhRsUZIEDkQuljRkVr6RVIcN-LAncPA1snnxMbkiJp9RclI5u533dhMN_CdDgYrBY7uGMRTb21m8OYjHiah85qo8AU" alt="Retro Audio recorder" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Retro Audio recorder × 1</span>
+              <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-navy" data-design-text-token="label-sm">
+                <span id="summary-toggle-label">Show details</span>
+                <span id="summary-chev" class="material-symbols-outlined text-[16px] transition-transform duration-accordion-expand" aria-hidden="true">expand_more</span>
+              </span>
+            </div>
+          </div>
+          <span class="font-title text-title-md text-navy tabular-nums shrink-0" data-design-text-token="title-md">৳699</span>
+        </button>
+
+        <div id="order-summary-drawer" class="hidden px-md pb-md pt-sm border-t border-outline-variant flex flex-col gap-xs">
+          <div class="flex items-center justify-between font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+            <span>Offer</span>
+            <span class="text-navy font-medium">BUY 1 GET 1 FREE</span>
+          </div>
+          <div class="flex items-center justify-between font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">
+            <span>Subtotal</span>
+            <span>৳699</span>
+          </div>
+          <div class="flex items-center justify-between font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+            <span>Delivery</span>
+            <span class="text-navy font-medium">Free (included)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIGHT BLUE INFO PANEL -->
+      <div class="bg-light-blue border border-sky-blue rounded-DEFAULT p-md flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">local_shipping</span>
+        <p class="font-body text-body-sm text-on-light-blue leading-snug" data-design-text-token="body-sm">
+          Preorder · Estimated delivery 4–7 days after payment is verified. Delivery charge included.
+        </p>
+      </div>
+
+      <!-- DELIVERY DETAILS FORM -->
+      <form id="checkout-form" onsubmit="handleContinue(event)" novalidate class="flex flex-col gap-lg">
+
+        <!-- 1. Full name -->
+        <div class="flex flex-col gap-xs">
+          <label for="full-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</label>
+          <input id="full-name" type="text" required placeholder="Enter your full name" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy">
+        </div>
+
+        <!-- 2. Mobile number (shown in error state by default, clears when valid 11-digit BD number entered) -->
+        <div class="flex flex-col gap-xs">
+          <label for="mobile-number" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mobile number <span class="text-on-surface-secondary font-normal">(WhatsApp number preferred)</span></label>
+          <div id="mobile-wrapper" class="flex items-center h-[48px] bg-surface border-2 border-red-600 rounded-DEFAULT overflow-hidden focus-within:ring-1 focus-within:ring-red-600">
+            <span class="h-full px-md bg-panel-grey border-r border-outline-variant font-label text-label-md text-on-surface flex items-center shrink-0">+88</span>
+            <input id="mobile-number" type="tel" inputmode="numeric" maxlength="11" value="01745" oninput="validateMobileLive()" placeholder="01XXXXXXXXX" aria-invalid="true" aria-describedby="mobile-error mobile-helper" class="flex-1 h-full px-md bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-0 tabular-nums">
+          </div>
+          <p id="mobile-error" class="font-body text-caption-xs text-red-600 flex items-center gap-1" data-design-text-token="caption-xs">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+            <span>Enter a valid 11-digit Bangladeshi number</span>
+          </p>
+          <p id="mobile-helper" class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">We&#39;ll send your order updates by WhatsApp</p>
+        </div>
+
+        <!-- 3. District -->
+        <div class="flex flex-col gap-xs">
+          <label for="district-select" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">District</label>
+          <select id="district-select" onchange="updateAreas()" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy">
+            <option value="Dhaka" selected>Dhaka</option>
+            <option value="Chattogram">Chattogram</option>
+            <option value="Sylhet">Sylhet</option>
+            <option value="Rajshahi">Rajshahi</option>
+            <option value="Khulna">Khulna</option>
+            <option value="Barishal">Barishal</option>
+            <option value="Rangpur">Rangpur</option>
+            <option value="Mymensingh">Mymensingh</option>
+          </select>
+        </div>
+
+        <!-- 4. Area / Thana -->
+        <div class="flex flex-col gap-xs">
+          <label for="area-select" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Area / Thana</label>
+          <select id="area-select" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy">
+            <option value="Dhanmondi" selected>Dhanmondi</option>
+            <option value="Gulshan">Gulshan</option>
+            <option value="Banani">Banani</option>
+            <option value="Mirpur">Mirpur</option>
+            <option value="Uttara">Uttara</option>
+            <option value="Mohammadpur">Mohammadpur</option>
+            <option value="Bashundhara">Bashundhara</option>
+            <option value="Motijheel">Motijheel</option>
+          </select>
+        </div>
+
+        <!-- 5. Full address (multiline) -->
+        <div class="flex flex-col gap-xs">
+          <label for="full-address" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full address</label>
+          <textarea id="full-address" rows="3" required placeholder="House, road, area, landmark" class="w-full p-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy resize-none"></textarea>
+        </div>
+
+        <!-- 6. Order note (optional) -->
+        <div class="flex flex-col gap-xs">
+          <label for="order-note" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Order note <span class="text-on-surface-secondary font-normal">(optional)</span></label>
+          <input id="order-note" type="text" placeholder="Any delivery instructions or gift note" class="w-full h-[48px] px-lg bg-surface border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy">
+        </div>
+
+      </form>
+    </main>
+
+    <!-- STICKY BOTTOM BAR -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant shadow-sticky px-lg py-md flex items-center justify-between gap-md z-30">
+      <div class="flex flex-col leading-tight">
+        <span class="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Total</span>
+        <span class="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">৳699</span>
+      </div>
+      <button type="submit" form="checkout-form" class="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Continue to payment</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </button>
+    </div>
+
+    <!-- Subtle toast -->
+    <div id="toast" class="fixed top-[72px] left-1/2 -translate-x-1/2 z-50 bg-navy text-on-navy px-lg py-sm rounded-full font-label text-label-md shadow-soft opacity-0 pointer-events-none transition-opacity duration-state-change whitespace-nowrap">
+      Step 2: Payment
+    </div>
+  </div>
+
+  <script>
+    function toggleOrderSummary() {
+      const drawer = document.getElementById('order-summary-drawer');
+      const chev = document.getElementById('summary-chev');
+      const label = document.getElementById('summary-toggle-label');
+      const isHidden = drawer.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180', !isHidden);
+      label.textContent = isHidden ? 'Show details' : 'Hide details';
+    }
+
+    const districtAreas = {
+      Dhaka: ['Dhanmondi', 'Gulshan', 'Banani', 'Mirpur', 'Uttara', 'Mohammadpur', 'Bashundhara', 'Motijheel'],
+      Chattogram: ['Agrabad', 'GEC Circle', 'Nasirabad', 'Panchlaish', 'Halishahar', 'Patenga'],
+      Sylhet: ['Zindabazar', 'Amberkhana', 'Shahjalal Upashahar', 'Tilagor', 'Mirabazar'],
+      Rajshahi: ['Shaheb Bazar', 'Upashahar', 'Kazla', 'Padma Residential', 'Motihar'],
+      Khulna: ['Sonadanga', 'Khalishpur', 'Shib Bari', 'Boyra', 'Daulatpur'],
+      Barishal: ['Sadar Road', 'Nathullabad', 'Rupatali', 'Kawnia'],
+      Rangpur: ['Jahaj Company', 'Dhap', 'Satmatha', 'Lalbagh'],
+      Mymensingh: ['Ganginarpar', 'Town Hall', 'Charpara', 'Kachijhuli']
+    };
+
+    function updateAreas() {
+      const dist = document.getElementById('district-select').value;
+      const areaSelect = document.getElementById('area-select');
+      const areas = districtAreas[dist] || ['Sadar'];
+      areaSelect.innerHTML = areas.map(a => `<option value="${a}">${a}</option>`).join('');
+    }
+
+    function isValidBdMobile(val) {
+      return /^01[3-9]\d{8}$/.test(val.trim());
+    }
+
+    function validateMobileLive() {
+      const input = document.getElementById('mobile-number');
+      const wrapper = document.getElementById('mobile-wrapper');
+      const err = document.getElementById('mobile-error');
+      const valid = isValidBdMobile(input.value);
+      if (valid) {
+        wrapper.className = 'flex items-center h-[48px] bg-surface border border-outline rounded-DEFAULT overflow-hidden focus-within:border-navy focus-within:ring-1 focus-within:ring-navy';
+        err.classList.add('hidden');
+        input.setAttribute('aria-invalid', 'false');
+      } else {
+        wrapper.className = 'flex items-center h-[48px] bg-surface border-2 border-red-600 rounded-DEFAULT overflow-hidden focus-within:ring-1 focus-within:ring-red-600';
+        err.classList.remove('hidden');
+        input.setAttribute('aria-invalid', 'true');
+      }
+      return valid;
+    }
+
+    function handleContinue(e) {
+      e.preventDefault();
+      if (!validateMobileLive()) {
+        document.getElementById('mobile-number').focus();
+        showToast('Enter a valid 11-digit Bangladeshi number');
+        return;
+      }
+      const name = document.getElementById('full-name').value.trim();
+      const addr = document.getElementById('full-address').value.trim();
+      if (!name) {
+        document.getElementById('full-name').focus();
+        showToast('Please enter your full name');
+        return;
+      }
+      if (!addr) {
+        document.getElementById('full-address').focus();
+        showToast('Please enter your full address');
+        return;
+      }
+      window.location.href = 'Payment.html';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+  </script>
+
+
+</body></html>
