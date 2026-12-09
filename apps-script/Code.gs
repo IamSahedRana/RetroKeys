@@ -8,6 +8,8 @@
  * 2. Run setupSheets() once (authorize). Then run installTriggers() once.
  * 3. Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone. Copy the /exec URL.
  * 4. After EVERY code change: Deploy > Manage deployments > Edit > Version: New version > Deploy.
+ *    If phone numbers were stored without their leading 0, run repairPhoneColumns() once
+ *    (or setupSheets(), which calls it) and then redeploy.
  *
  * Protocol: POST JSON {secret, action, data} -> {ok:true,data} | {ok:false,error,message}
  * Every write action runs inside LockService. Sheets are read/written by header name, never by index.
@@ -186,17 +188,32 @@ function table_(name) {
 function addRow_(name, obj) {
   var sh = sh_(name);
   var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  var rowNum = sh.getLastRow() + 1;
+  if (rowNum > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), rowNum - sh.getMaxRows());
   var row = head.map(function (h) { return Object.prototype.hasOwnProperty.call(obj, h) ? obj[h] : ''; });
-  sh.appendRow(row);
-  return sh.getLastRow();
+  // Force text format BEFORE writing, otherwise Sheets converts "017..." to a number
+  // and silently drops the leading zero.
+  (TEXT_COLS[name] || []).forEach(function (c) {
+    var i = head.indexOf(c);
+    if (i >= 0) sh.getRange(rowNum, i + 1).setNumberFormat('@');
+  });
+  sh.getRange(rowNum, 1, 1, head.length).setValues([row]);
+  return rowNum;
 }
 
 function patchRow_(name, rowNum, patch) {
   var sh = sh_(name);
   var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  var textCols = TEXT_COLS[name] || [];
   Object.keys(patch).forEach(function (k) {
     var idx = head.indexOf(k);
-    if (idx >= 0) sh.getRange(rowNum, idx + 1).setValue(patch[k]);
+    if (idx < 0) return;
+    var cell = sh.getRange(rowNum, idx + 1);
+    if (textCols.indexOf(k) >= 0 && patch[k] !== null && patch[k] !== undefined && patch[k] !== '') {
+      cell.setNumberFormat('@').setValue(String(patch[k]));
+    } else {
+      cell.setValue(patch[k]);
+    }
   });
 }
 
@@ -241,12 +258,20 @@ function clean_(v, max) {
   return s;
 }
 
-function normPhone_(p) {
+// Canonical 11-digit form used for every phone comparison. Never throws: returns ''
+// when the value cannot be understood, so stored numbers that lost their leading 0
+// (1712345678) still match what the site sends (01712345678).
+function phoneKey_(p) {
   var d = String(p === null || p === undefined ? '' : p).replace(/\D/g, '');
   if (d.length === 13 && d.indexOf('880') === 0) d = '0' + d.slice(3);
   else if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
-  if (!/^01[3-9]\d{8}$/.test(d)) fail_('INVALID_PHONE', 'Enter a valid 11-digit Bangladeshi mobile number');
-  return d;
+  return /^01[3-9]\d{8}$/.test(d) ? d : '';
+}
+
+function normPhone_(p) {
+  var key = phoneKey_(p);
+  if (!key) fail_('INVALID_PHONE', 'Enter a valid 11-digit Bangladeshi mobile number');
+  return key;
 }
 
 function normTrx_(t) {
@@ -360,7 +385,7 @@ function findOrder_(orderId, phone) {
   var id = normOrderId_(orderId), ph = normPhone_(phone);
   var rows = table_('Orders').rows;
   for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i].order_id) === id && String(rows[i].phone) === ph) return rows[i];
+    if (String(rows[i].order_id) === id && phoneKey_(rows[i].phone) === ph) return rows[i];
   }
   fail_('NOT_FOUND', 'Order not found. Check your Order ID and phone number.');
 }
@@ -405,7 +430,7 @@ function createOrder(d) {
   t.rows.forEach(function (r) {
     var m = /^RK-(\d+)$/.exec(String(r.order_id));
     if (m) maxSeq = Math.max(maxSeq, Number(m[1]));
-    if (String(r.phone) === phone && String(r.status) === 'payment_pending' && ms_(r.created_at) > dayAgo) pending++;
+    if (phoneKey_(r.phone) === phone && String(r.status) === 'payment_pending' && ms_(r.created_at) > dayAgo) pending++;
   });
   if (pending >= 3) fail_('TOO_MANY_PENDING', 'You already have unpaid orders. Please complete or wait for them to expire before placing another.');
 
@@ -829,7 +854,44 @@ function setupSheets() {
   table_('Config').rows.forEach(function (r) { have[String(r.key).trim()] = 1; });
   CONFIG_DEFAULTS.forEach(function (kv) { if (!have[kv[0]]) cfg.appendRow(kv); });
   cfg.setColumnWidth(1, 180); cfg.setColumnWidth(2, 520);
+  repairPhoneColumns();
   console.log('setupSheets done. Now set Script Property SECRET, fill Config (bkash_number, whatsapp_number, site_url), then run installTriggers().');
+}
+
+// One-time migration (safe to re-run): forces phone columns to plain text and
+// restores the leading 0 on values Sheets stored as numbers. Run this after
+// deploying a new Code.gs version so old orders can be found again.
+function repairPhoneColumns() {
+  var targets = [
+    { sheet: 'Orders', cols: ['phone'] },
+    { sheet: 'Payments', cols: ['payer_number'] },
+    { sheet: 'Outbox', cols: ['phone'] }
+  ];
+  var fixed = 0;
+  targets.forEach(function (t) {
+    var sh = ss_().getSheetByName(t.sheet);
+    if (!sh) return;
+    var lastCol = sh.getLastColumn();
+    if (lastCol < 1) return;
+    var head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+    t.cols.forEach(function (c) {
+      var ci = head.indexOf(c);
+      if (ci < 0) return;
+      if (sh.getMaxRows() >= 2) sh.getRange(2, ci + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+      if (sh.getLastRow() < 2) return;
+      var vals = sh.getRange(2, ci + 1, sh.getLastRow() - 1, 1).getValues();
+      for (var r = 0; r < vals.length; r++) {
+        var raw = vals[r][0];
+        if (raw === '' || raw === null || raw === undefined) continue;
+        var key = phoneKey_(raw);
+        if (key && String(raw) !== key) {
+          sh.getRange(r + 2, ci + 1).setNumberFormat('@').setValue(key);
+          fixed++;
+        }
+      }
+    });
+  });
+  console.log('repairPhoneColumns: fixed ' + fixed + ' phone cell(s).');
 }
 
 function listValidation_(sheetName, col, list) {
