@@ -106,6 +106,8 @@ export type Order = z.infer<typeof orderSchema>;
 
 export const paymentStatusSchema = z.enum(["none", "pending", "verified", "mismatch", "not_found"]);
 
+export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
+
 export const paymentSchema = z.object({
   status: paymentStatusSchema,
   trx_id: z.string(),

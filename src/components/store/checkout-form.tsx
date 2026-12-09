@@ -1,0 +1,475 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { DISTRICTS, getAreaSuggestions } from "@/lib/bd-locations";
+import { BD_MOBILE_REGEX } from "@/lib/validators";
+import { ROUTES } from "@/lib/routes";
+import { ASSETS } from "@/lib/assets";
+
+const DRAFT_KEY = "rk_checkout_draft_v1";
+
+const checkoutSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your full name").max(80, "Name is too long"),
+  phone: z
+    .string()
+    .trim()
+    .regex(BD_MOBILE_REGEX, "Enter a valid 11-digit Bangladeshi number"),
+  district: z.string().trim().min(2, "Please select a district"),
+  area: z.string().trim().min(2, "Please enter your area / thana").max(80, "Area is too long"),
+  address: z.string().trim().min(8, "Please enter your full address").max(300, "Address is too long"),
+  note: z.string().trim().max(300, "Note is too long").optional().or(z.literal("")),
+  website: z.string().optional(), // honeypot
+});
+
+type CheckoutFormValues = z.infer<typeof checkoutSchema>;
+
+type Props = {
+  productName: string;
+  offerLabel: string;
+  price: number;
+  compareAtPrice: number;
+  deliveryWindow: string;
+};
+
+function makeClientToken(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `rk_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function formatMoney(amount: number): string {
+  return `৳${amount}`;
+}
+
+export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }: Props) {
+  const router = useRouter();
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [apiDown, setApiDown] = useState(false);
+  const restoredRef = useRef(false);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    getValues,
+    reset,
+    formState: { errors, isSubmitting, touchedFields, submitCount },
+  } = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      name: "",
+      phone: "",
+      district: "Dhaka",
+      area: "",
+      address: "",
+      note: "",
+      website: "",
+    },
+    mode: "onSubmit",
+  });
+
+  const selectedDistrict = useWatch({ control, name: "district" }) || "Dhaka";
+  const phoneValue = useWatch({ control, name: "phone" }) || "";
+  const areaSuggestions = useMemo(() => getAreaSuggestions(selectedDistrict), [selectedDistrict]);
+
+  // Restore draft
+  useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Partial<CheckoutFormValues>;
+      const current = getValues();
+      reset({
+        ...current,
+        name: typeof draft.name === "string" ? draft.name : current.name,
+        phone: typeof draft.phone === "string" ? draft.phone : current.phone,
+        district: typeof draft.district === "string" && draft.district ? draft.district : current.district,
+        area: typeof draft.area === "string" ? draft.area : current.area,
+        address: typeof draft.address === "string" ? draft.address : current.address,
+        note: typeof draft.note === "string" ? draft.note : current.note,
+        website: "",
+      });
+    } catch {
+      // ignore draft restore errors
+    }
+  }, [getValues, reset]);
+
+  // Save draft
+  const watchedValues = useWatch({ control });
+  useEffect(() => {
+    try {
+      const draft = { ...(watchedValues as CheckoutFormValues) };
+      delete draft.website;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // ignore
+    }
+  }, [watchedValues]);
+
+  // When district changes after restore/mount, keep area but suggestions update automatically.
+  useEffect(() => {
+    // no-op; just ensures dependency is tracked for clarity
+  }, [selectedDistrict, setValue]);
+
+  const phoneTouched = !!touchedFields.phone || submitCount > 0 || phoneValue.trim().length > 0;
+  const phoneValid = BD_MOBILE_REGEX.test(phoneValue.trim());
+  const showPhoneError = phoneTouched && !phoneValid;
+
+  const onSubmit = async (values: CheckoutFormValues) => {
+    setSubmitError(null);
+    setApiDown(false);
+
+    const clientToken = makeClientToken();
+    const payload = {
+      intent: "create" as const,
+      name: values.name.trim(),
+      phone: values.phone.trim(),
+      district: values.district.trim(),
+      area: values.area.trim(),
+      address: values.address.trim(),
+      note: values.note?.trim() || "",
+      client_token: clientToken,
+      website: values.website || "",
+    };
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const json = (await res.json().catch(() => null)) as
+        | { ok: true; data: { order_id: string } }
+        | { ok: false; code?: string; message?: string }
+        | null;
+
+      if (!res.ok || !json || !("ok" in json) || json.ok !== true) {
+        const message =
+          json && "message" in json && typeof json.message === "string"
+            ? json.message
+            : "Could not place your order. Please try again.";
+        const code = json && "code" in json ? json.code : undefined;
+        if (code === "NETWORK_ERROR" || code === "BUSY" || code === "INTERNAL" || res.status >= 503) {
+          setApiDown(true);
+        }
+        setSubmitError(message);
+        toast.error(message);
+        return;
+      }
+
+      const orderId = json.data.order_id;
+      if (!orderId) {
+        const message = "Could not place your order. Please try again.";
+        setSubmitError(message);
+        toast.error(message);
+        return;
+      }
+
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
+
+      toast.success("Order details saved. Continue to payment.");
+      router.push(ROUTES.orderPay(orderId));
+    } catch {
+      const message = "Network error. Please check your connection and try again.";
+      setApiDown(true);
+      setSubmitError(message);
+      toast.error(message);
+    }
+  };
+
+  const onInvalid = () => {
+    const firstKey = ["name", "phone", "district", "area", "address", "note"] as const;
+    for (const key of firstKey) {
+      if (errors[key]) {
+        const el = document.querySelector<HTMLElement>(`[name="${key}"]`);
+        el?.focus();
+        break;
+      }
+    }
+    toast.error("Please fix the highlighted fields.");
+  };
+
+  return (
+    <>
+      <div className="px-lg pt-lg flex flex-col gap-lg flex-1">
+        <section aria-label="Order summary" className="bg-panel-grey border border-outline-variant rounded-DEFAULT overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setSummaryOpen((v) => !v)}
+            className="w-full p-md flex items-center justify-between gap-md text-left"
+          >
+            <div className="flex items-center gap-md min-w-0">
+              <div className="w-12 h-12 rounded-sm bg-surface border border-outline-variant overflow-hidden shrink-0 relative">
+                <Image
+                  src={ASSETS.productThumb.src}
+                  alt={ASSETS.productThumb.alt}
+                  fill
+                  sizes="48px"
+                  className="object-contain"
+                />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">
+                  {productName} — 1
+                </span>
+                <span className="inline-flex items-center gap-0.5 font-label text-label-sm text-navy" data-design-text-token="label-sm">
+                  <span>{summaryOpen ? "Hide details" : "Show details"}</span>
+                  <span
+                    className={`material-symbols-outlined text-[16px] transition-transform duration-accordion-expand ${summaryOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </span>
+              </div>
+            </div>
+            <span className="font-title text-title-md text-navy tabular-nums shrink-0" data-design-text-token="title-md">
+              {formatMoney(price)}
+            </span>
+          </button>
+
+          {summaryOpen && (
+            <div className="px-md pb-md pt-sm border-t border-outline-variant flex flex-col gap-xs">
+              <div className="flex items-center justify-between font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+                <span>Offer</span>
+                <span className="text-navy font-medium">{offerLabel}</span>
+              </div>
+              <div className="flex items-center justify-between font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">
+                <span>Subtotal</span>
+                <span>{formatMoney(price)}</span>
+              </div>
+              <div className="flex items-center justify-between font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+                <span>Delivery</span>
+                <span className="text-navy font-medium">Free (included)</span>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <div className="bg-light-blue border border-sky-blue rounded-DEFAULT p-md flex items-start gap-sm">
+          <span className="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">
+            local_shipping
+          </span>
+          <p className="font-body text-body-sm text-on-light-blue leading-snug" data-design-text-token="body-sm">
+            Preorder — Estimated delivery {deliveryWindow} after payment is verified. Delivery charge included.
+          </p>
+        </div>
+
+        {apiDown ? (
+          <div className="bg-amber-tint border border-amber/30 rounded-DEFAULT p-md flex items-start gap-sm" role="alert">
+            <span className="material-symbols-outlined text-[20px] text-amber shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <div className="flex flex-col gap-xs">
+              <p className="font-label text-label-md text-on-surface" data-design-text-token="label-md">Connection problem</p>
+              <p className="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+                We couldn&apos;t reach the order service. Please check your internet and try submitting again.
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+        {submitError && !apiDown ? (
+          <div className="bg-[#FEF2F2] border border-error/20 rounded-DEFAULT p-md" role="alert">
+            <p className="font-body text-body-sm text-error" data-design-text-token="body-sm">{submitError}</p>
+          </div>
+        ) : null}
+
+        <form id="checkout-form" onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-lg">
+          {/* Honeypot */}
+          <div className="absolute -left-[9999px] top-auto h-0 w-0 overflow-hidden" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="full-name" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Full name
+            </label>
+            <input
+              id="full-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Enter your full name"
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "name-error" : undefined}
+              className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${errors.name ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+              {...register("name")}
+            />
+            {errors.name ? (
+              <p id="name-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
+                {errors.name.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="mobile-number" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Mobile number <span className="text-on-surface-secondary font-normal">(WhatsApp number preferred)</span>
+            </label>
+            <div
+              className={`flex items-center h-[48px] bg-surface rounded-DEFAULT overflow-hidden focus-within:ring-1 ${
+                showPhoneError || errors.phone
+                  ? "border-2 border-red-600 focus-within:ring-red-600"
+                  : "border border-outline focus-within:border-navy focus-within:ring-navy"
+              }`}
+            >
+              <span className="h-full px-md bg-panel-grey border-r border-outline-variant font-label text-label-md text-on-surface flex items-center shrink-0">
+                +88
+              </span>
+              <input
+                id="mobile-number"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                maxLength={11}
+                placeholder="01XXXXXXXXX"
+                aria-invalid={showPhoneError || !!errors.phone}
+                aria-describedby={showPhoneError || errors.phone ? "mobile-error mobile-helper" : "mobile-helper"}
+                className="flex-1 h-full px-md bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-0 tabular-nums"
+                {...register("phone")}
+              />
+            </div>
+            {(showPhoneError || errors.phone) ? (
+              <p id="mobile-error" className="font-body text-caption-xs text-red-600 flex items-center gap-1" data-design-text-token="caption-xs">
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+                <span>{errors.phone?.message || "Enter a valid 11-digit Bangladeshi number"}</span>
+              </p>
+            ) : null}
+            <p id="mobile-helper" className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
+              We&apos;ll send your order updates by WhatsApp
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="district-select" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              District
+            </label>
+            <select
+              id="district-select"
+              aria-invalid={!!errors.district}
+              aria-describedby={errors.district ? "district-error" : undefined}
+              className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface focus:outline-none focus:ring-1 ${errors.district ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+              {...register("district")}
+            >
+              {DISTRICTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            {errors.district ? (
+              <p id="district-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
+                {errors.district.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="area-input" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Area / Thana
+            </label>
+            <input
+              id="area-input"
+              type="text"
+              list="area-suggestions"
+              placeholder="Type your area or thana"
+              aria-invalid={!!errors.area}
+              aria-describedby={errors.area ? "area-error" : undefined}
+              className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${errors.area ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+              {...register("area")}
+            />
+            <datalist id="area-suggestions">
+              {areaSuggestions.map((a) => (
+                <option key={a} value={a} />
+              ))}
+            </datalist>
+            {errors.area ? (
+              <p id="area-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
+                {errors.area.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="full-address" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Full address
+            </label>
+            <textarea
+              id="full-address"
+              rows={3}
+              placeholder="House, road, area, landmark"
+              aria-invalid={!!errors.address}
+              aria-describedby={errors.address ? "address-error" : undefined}
+              className={`w-full p-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 resize-none ${errors.address ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+              {...register("address")}
+            />
+            {errors.address ? (
+              <p id="address-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
+                {errors.address.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="order-note" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Order note <span className="text-on-surface-secondary font-normal">(optional)</span>
+            </label>
+            <input
+              id="order-note"
+              type="text"
+              placeholder="Any delivery instructions or gift note"
+              aria-invalid={!!errors.note}
+              aria-describedby={errors.note ? "note-error" : undefined}
+              className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${errors.note ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+              {...register("note")}
+            />
+            {errors.note ? (
+              <p id="note-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
+                {errors.note.message}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      </div>
+
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant shadow-sticky px-lg py-md flex items-center justify-between gap-md z-30">
+        <div className="flex flex-col leading-tight">
+          <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
+            Total
+          </span>
+          <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">
+            {formatMoney(price)}
+          </span>
+        </div>
+        <button
+          type="submit"
+          form="checkout-form"
+          disabled={isSubmitting}
+          className="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+        >
+          <span data-design-text-token="label-md">{isSubmitting ? "Placing order..." : "Continue to payment"}</span>
+          {!isSubmitting ? (
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              arrow_forward
+            </span>
+          ) : null}
+        </button>
+      </div>
+    </>
+  );
+}
