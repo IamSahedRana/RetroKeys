@@ -17,6 +17,7 @@
 
 var TZ = Session.getScriptTimeZone();
 var DAY_MS = 86400000;
+var APP_VERSION = '1.1-phonefix';
 
 var HEADERS = {
   Config: ['key', 'value'],
@@ -97,7 +98,7 @@ var ACTIONS = {
 };
 
 function doGet() {
-  return json_({ ok: true, data: { service: 'retrokeys', version: '1.0' } });
+  return json_({ ok: true, data: { service: 'retrokeys', version: APP_VERSION } });
 }
 
 function doPost(e) {
@@ -385,7 +386,7 @@ function findOrder_(orderId, phone) {
   var id = normOrderId_(orderId), ph = normPhone_(phone);
   var rows = table_('Orders').rows;
   for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i].order_id) === id && phoneKey_(rows[i].phone) === ph) return rows[i];
+    if (String(rows[i].order_id).trim().toUpperCase() === id && phoneKey_(rows[i].phone) === ph) return rows[i];
   }
   fail_('NOT_FOUND', 'Order not found. Check your Order ID and phone number.');
 }
