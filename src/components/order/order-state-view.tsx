@@ -635,6 +635,36 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
 
       <ReceiptCard qty={data.order.qty} price={amountExpected} trxId={trxId} verified />
 
+      {delivered ? (
+        data.reviewed ? (
+          <section
+            aria-label="Review submitted"
+            className="bg-success-tint border border-success/20 rounded-md p-lg flex items-center gap-sm"
+          >
+            <span
+              className="material-symbols-outlined text-[22px] text-success shrink-0"
+              style={{ fontVariationSettings: "'FILL' 1" }}
+              aria-hidden="true"
+            >
+              reviews
+            </span>
+            <p className="font-body text-body-sm text-on-surface leading-snug" data-design-text-token="body-sm">
+              Thanks for reviewing your order. Your feedback helps other buyers.
+            </p>
+          </section>
+        ) : (
+          <Link
+            href={ROUTES.review(orderId)}
+            className="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              rate_review
+            </span>
+            <span data-design-text-token="label-md">Write a review</span>
+          </Link>
+        )
+      ) : null}
+
       <NextStepsCard />
 
       <Actions orderId={orderId} supportHref={supportHref} />

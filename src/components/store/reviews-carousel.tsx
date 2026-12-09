@@ -3,24 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import type { Review } from "@/lib/types";
-
-function Stars({ rating }: { rating: number }) {
-  const safe = Math.max(0, Math.min(5, Math.round(rating)));
-  return (
-    <div className="flex items-center gap-xs text-star-gold" aria-label={`${safe} stars`}>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <span
-          key={index}
-          className={`material-symbols-outlined text-[16px] ${index < safe ? "text-star-gold" : "text-outline"}`}
-          style={{ fontVariationSettings: "'FILL' 1" }}
-          aria-hidden="true"
-        >
-          star
-        </span>
-      ))}
-    </div>
-  );
-}
+import { StarDisplay } from "@/components/store/star-display";
 
 export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
   const [api, setApi] = useState<CarouselApi>();
@@ -70,7 +53,7 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
                       />
                     </div>
                   ) : null}
-                  <Stars rating={review.rating} />
+                  <StarDisplay rating={review.rating} />
                   <div className="flex items-center gap-sm">
                     <h3 className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">{review.name}</h3>
                     <span className="inline-flex items-center rounded-full bg-success-tint px-sm py-[2px] font-label text-label-sm text-success">

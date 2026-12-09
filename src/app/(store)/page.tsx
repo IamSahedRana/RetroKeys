@@ -11,6 +11,7 @@ import { ASSETS } from "@/lib/assets";
 import { HeroGallery } from "@/components/store/hero-gallery";
 import { UgcCarousel } from "@/components/store/ugc-carousel";
 import { ReviewsCarousel } from "@/components/store/reviews-carousel";
+import { StarDisplay } from "@/components/store/star-display";
 import { DarkFaqAccordion, InfoAccordion, PlusFaqAccordion } from "@/components/store/accordions";
 import { StickyElements } from "@/components/store/sticky-elements";
 import { TrackOrderForm } from "@/components/store/track-order-form";
@@ -44,22 +45,17 @@ export default async function HomePage() {
   const cookieStore = await cookies();
   const [config, reviewsData] = await Promise.all([
     getStoreConfig(),
-    getReviews().catch(() => ({
-      reviews: [],
-      stats: {
-        avg_rating: 0,
-        approved_count: 0,
-        delivered_count: 0,
-        orders_this_week: 0,
-        units_available: 0,
-      },
-    })),
+    getReviews().catch(() => null),
   ]);
 
   const variant = getVariantContent(cookieStore, config);
-  const showReviews = reviewsData.stats.approved_count >= 3 && reviewsData.reviews.length > 0;
-  const showRatingLine = reviewsData.stats.approved_count >= 3;
-  const showDeliveredPill = reviewsData.stats.delivered_count > 0;
+  const reviews = reviewsData?.reviews ?? [];
+  const stats = reviewsData?.stats ?? null;
+  const showReviews = Boolean(stats && stats.approved_count >= 3 && reviews.length > 0);
+  const showRatingLine = Boolean(
+    stats && stats.approved_count >= 3 && stats.avg_rating > 0 && reviews.length > 0,
+  );
+  const showDeliveredPill = Boolean(stats && stats.delivered_count > 0);
 
   const whatsappMessage = `Hi RetroKeys, I want to order the ${SITE.productName} (${SITE.offerLabel} - ${formatTk(variant.price)}).`;
   const whatsappHref = buildWhatsAppHref(config.whatsappNumber, whatsappMessage);
@@ -98,25 +94,11 @@ export default async function HomePage() {
         {/* 4. PRODUCT INFO */}
         <section id="product-info" className="px-lg pt-lg flex flex-col gap-md">
           {/* Rating */}
-          {showRatingLine ? (
+          {showRatingLine && stats ? (
             <div className="flex items-center gap-xs">
-              <div className="flex items-center text-star-gold" aria-label={`${reviewsData.stats.avg_rating.toFixed(1)} star rating`}>
-                {Array.from({ length: 5 }).map((_, index) => {
-                  const filled = index < Math.round(reviewsData.stats.avg_rating);
-                  return (
-                    <span
-                      key={index}
-                      className={`material-symbols-outlined text-[16px] ${filled ? "text-star-gold" : "text-outline"}`}
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                      aria-hidden="true"
-                    >
-                      star
-                    </span>
-                  );
-                })}
-              </div>
+              <StarDisplay rating={stats.avg_rating} />
               <span className="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">
-                {reviewsData.stats.avg_rating.toFixed(1)} - {reviewsData.stats.approved_count}+ Reviews
+                {stats.avg_rating.toFixed(1)} - {stats.approved_count} Reviews
               </span>
             </div>
           ) : null}
@@ -260,11 +242,13 @@ export default async function HomePage() {
           <hr className="border-outline-variant my-xs" />
 
           {/* Social-proof pill */}
-          {showDeliveredPill ? (
+          {showDeliveredPill && stats ? (
             <div className="flex justify-center">
               <div className="bg-light-blue rounded-full px-xl py-sm inline-flex items-center gap-md">
                 <div className="flex flex-col leading-tight">
-                  <span className="font-title text-title-sm text-on-light-blue tabular-nums" data-design-text-token="title-sm">{reviewsData.stats.delivered_count}+ orders</span>
+                  <span className="font-title text-title-sm text-on-light-blue tabular-nums" data-design-text-token="title-sm">
+                    {stats.delivered_count} {stats.delivered_count === 1 ? "order" : "orders"}
+                  </span>
                   <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Delivered</span>
                 </div>
               </div>
@@ -369,7 +353,7 @@ export default async function HomePage() {
         </section>
 
         {/* 9. CUSTOMER FEEDBACK */}
-        {showReviews ? <ReviewsCarousel reviews={reviewsData.reviews} /> : null}
+        {showReviews ? <ReviewsCarousel reviews={reviews} /> : null}
 
         {/* 10. DARK FAQ BAND */}
         <section aria-label="Quick FAQ" className="mt-section relative w-full">

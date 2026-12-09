@@ -22,9 +22,16 @@ type Values = z.infer<typeof schema>;
 type Props = {
   orderId: string;
   message?: string;
+  title?: string;
+  submitLabel?: string;
 };
 
-export function PhoneVerificationForm({ orderId, message }: Props) {
+export function PhoneVerificationForm({
+  orderId,
+  message,
+  title = "Verify it's you",
+  submitLabel = "Open my order",
+}: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -101,7 +108,7 @@ export function PhoneVerificationForm({ orderId, message }: Props) {
           </div>
           <div className="flex flex-col gap-sm">
             <h1 className="font-headline text-headline-md text-navy text-balance" data-design-text-token="headline-md">
-              Verify it&apos;s you
+              {title}
             </h1>
             <p className="font-body text-body-sm text-on-surface-secondary text-pretty" data-design-text-token="body-sm">
               Enter the mobile number you used at checkout to open this order.
@@ -159,7 +166,7 @@ export function PhoneVerificationForm({ orderId, message }: Props) {
             className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change"
           >
             <span data-design-text-token="label-md">
-              {isSubmitting ? "Checking..." : "Open my order"}
+              {isSubmitting ? "Checking..." : submitLabel}
             </span>
           </button>
         </form>

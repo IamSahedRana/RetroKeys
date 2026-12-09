@@ -110,13 +110,25 @@ export const lookupBodySchema = z.object({
   phone: bdPhoneSchema,
 });
 
+export const reviewPhotoUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Image link is too long.")
+  .refine((value) => value === "" || /^https:\/\/[^\s]+$/i.test(value), {
+    message: "Enter a valid https image link.",
+  });
+
 export const reviewBodySchema = z.object({
   intent: z.literal("review"),
   order_id: orderIdSchema,
   phone: bdPhoneSchema,
   rating: z.number().int().min(1).max(5),
-  text: z.string().trim().min(5, "Please write a short review.").max(1000),
-  photo_url: z.string().trim().url().optional().or(z.literal("")).default(""),
+  text: z
+    .string()
+    .trim()
+    .min(10, "Please write at least 10 characters.")
+    .max(600, "Please keep your review under 600 characters."),
+  photo_url: reviewPhotoUrlSchema.optional().default(""),
 });
 
 export const orderApiBodySchema = z.discriminatedUnion("intent", [
@@ -196,5 +208,5 @@ export const policyRouteParamsSchema = z.object({
 });
 
 export const trackSearchParamsSchema = z.object({
-  id: z.string().optional(),
+  id: z.preprocess((value) => (Array.isArray(value) ? value[0] : value), z.string().optional()),
 });

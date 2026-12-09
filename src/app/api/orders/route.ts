@@ -13,6 +13,7 @@ import {
   noteSchema,
   normalizeOrderId,
   orderIdSchema,
+  reviewPhotoUrlSchema,
   trxIdSchema,
 } from "@/lib/validators";
 
@@ -114,9 +115,14 @@ const reviewRequestSchema = z.object({
   intent: z.literal("review"),
   order_id: orderIdSchema,
   rating: z.number().int().min(1).max(5),
-  text: z.string().trim().min(5).max(1000),
-  photo_url: z.string().trim().url().optional().or(z.literal("")).optional(),
+  text: z
+    .string()
+    .trim()
+    .min(10, "Please write at least 10 characters.")
+    .max(600, "Please keep your review under 600 characters."),
+  photo_url: reviewPhotoUrlSchema.optional(),
   phone: z.string().optional(),
+  website: z.string().optional(), // honeypot
 });
 
 const lookupRequestSchema = lookupBodySchema;
@@ -145,15 +151,14 @@ export async function POST(req: NextRequest) {
     return errorResponse("BAD_REQUEST", "Invalid request body.", 400);
   }
 
-  // Honeypot check before schema parsing (create only)
-  if (
-    body &&
-    typeof body === "object" &&
-    (body as Record<string, unknown>).intent === "create"
-  ) {
-    const hp = (body as Record<string, unknown>).website;
-    if (typeof hp === "string" && hp.trim().length > 0) {
-      return errorResponse("BAD_REQUEST", "Invalid request.", 400);
+  // Honeypot check before schema parsing.
+  if (body && typeof body === "object") {
+    const record = body as Record<string, unknown>;
+    if (record.intent === "create" || record.intent === "review") {
+      const hp = record.website;
+      if (typeof hp === "string" && hp.trim().length > 0) {
+        return errorResponse("BAD_REQUEST", "Invalid request.", 400);
+      }
     }
   }
 
