@@ -177,8 +177,44 @@
   animation: marquee-scroll 18s linear infinite;
 }
 
+@keyframes truck-drive {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-truck {
+  animation: truck-drive 1.6s ease-in-out infinite;
+}
+
+@keyframes credit-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.animate-credit-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(140, 210, 244, 0.18) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: credit-shimmer 3.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .animate-truck,
+  .animate-credit-shimmer {
     animation: none;
   }
 }
