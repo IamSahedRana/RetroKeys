@@ -74,17 +74,25 @@ export function ReviewExperience({ orderId, productName, qty }: Props) {
     setFormError(null);
 
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          intent: "review",
-          order_id: orderId,
-          rating: values.rating,
-          text: values.text.trim(),
-          ...(values.photo_url.trim() ? { photo_url: values.photo_url.trim() } : {}),
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent: "review",
+            order_id: orderId,
+            rating: values.rating,
+            text: values.text.trim(),
+            ...(values.photo_url.trim() ? { photo_url: values.photo_url.trim() } : {}),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const json = (await res.json().catch(() => null)) as
         | { ok: true }

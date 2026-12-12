@@ -37,13 +37,17 @@ export function isValidOrderId(input: string): boolean {
 
 export const bdPhoneSchema = z
   .string()
+  .trim()
+  .max(20, "Enter a valid 11-digit Bangladesh mobile number.")
   .transform(normalizeBdPhone)
   .refine((value) => BD_MOBILE_REGEX.test(value), {
-    message: "Enter a valid Bangladesh mobile number (01XXXXXXXXX).",
+    message: "Enter a valid 11-digit Bangladesh mobile number.",
   });
 
 export const trxIdSchema = z
   .string()
+  .trim()
+  .max(20, "Enter a valid bKash TrxID (8-12 letters/numbers).")
   .transform(normalizeTrxId)
   .refine((value) => TRX_ID_REGEX.test(value), {
     message: "Enter a valid bKash TrxID (8-12 letters/numbers).",
@@ -51,6 +55,8 @@ export const trxIdSchema = z
 
 export const orderIdSchema = z
   .string()
+  .trim()
+  .max(20, "Enter a valid order ID (for example: RK-1234).")
   .transform(normalizeOrderId)
   .refine((value) => ORDER_ID_REGEX.test(value), {
     message: "Enter a valid order ID (for example: RK-1234).",

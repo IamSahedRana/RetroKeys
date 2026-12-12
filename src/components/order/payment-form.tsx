@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { normalizeBdPhone, normalizeTrxId } from "@/lib/validators";
 import { ROUTES } from "@/lib/routes";
+import { track } from "@/lib/track";
+import { markPaymentSubmitted } from "@/components/track/payment-page-tracker";
 
 const paymentSchema = z.object({
   payer_number: z
@@ -57,17 +59,26 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
 
   const onSubmit = async (values: PaymentValues) => {
     setFormError(null);
+    track("trx_submit", { order_id_present: true });
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          intent: "submit_trx",
-          order_id: orderId,
-          payer_number: normalizeBdPhone(values.payer_number),
-          trx_id: normalizeTrxId(values.trx_id),
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent: "submit_trx",
+            order_id: orderId,
+            payer_number: normalizeBdPhone(values.payer_number),
+            trx_id: normalizeTrxId(values.trx_id),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const json = (await res.json().catch(() => null)) as
         | { ok: true }
@@ -82,6 +93,7 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
         const code = json && "code" in json ? json.code : undefined;
 
         if (code === "ALREADY_SUBMITTED" || code === "BAD_STATE" || res.status === 409) {
+          markPaymentSubmitted(orderId);
           toast.success(message);
           router.push(ROUTES.order(orderId));
           router.refresh();
@@ -99,6 +111,7 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
         return;
       }
 
+      markPaymentSubmitted(orderId);
       toast.success("TrxID received. We are verifying your payment.");
       router.push(ROUTES.order(orderId));
       router.refresh();
@@ -137,7 +150,7 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
             inputMode="numeric"
             autoComplete="tel"
             maxLength={11}
-            placeholder="01XXXXXXXXX"
+            placeholder="e.g. 01712345678"
             aria-invalid={!!errors.payer_number}
             aria-describedby={errors.payer_number ? "payer-error" : undefined}
             className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 tabular-nums ${
@@ -235,3 +248,4 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
     </>
   );
 }
+

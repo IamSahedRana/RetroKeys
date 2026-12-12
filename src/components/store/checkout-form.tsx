@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { DISTRICTS, getAreaSuggestions } from "@/lib/bd-locations";
 import { BD_MOBILE_REGEX } from "@/lib/validators";
 import { ROUTES } from "@/lib/routes";
 import { ASSETS } from "@/lib/assets";
+import { track } from "@/lib/track";
 
 const DRAFT_KEY = "rk_checkout_draft_v1";
 
@@ -129,6 +130,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
   const onSubmit = async (values: CheckoutFormValues) => {
     setSubmitError(null);
     setApiDown(false);
+    track("checkout_submit");
 
     const clientToken = makeClientToken();
     const payload = {
@@ -144,11 +146,19 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
     };
 
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const json = (await res.json().catch(() => null)) as
         | { ok: true; data: { order_id: string } }
@@ -183,6 +193,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
         // ignore
       }
 
+      track("order_created", { order_id_present: true });
       toast.success("Order details saved. Continue to payment.");
       router.push(ROUTES.orderPay(orderId));
     } catch {
@@ -195,12 +206,16 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
 
   const onInvalid = () => {
     const firstKey = ["name", "phone", "district", "area", "address", "note"] as const;
+    let first: string | null = null;
     for (const key of firstKey) {
       if (errors[key]) {
-        const el = document.querySelector<HTMLElement>(`[name="${key}"]`);
-        el?.focus();
-        break;
+        if (!first) first = key;
+        track("field_error", { field: key });
       }
+    }
+    if (first) {
+      const el = document.querySelector<HTMLElement>(`[name="${first}"]`);
+      el?.focus();
     }
     toast.error("Please fix the highlighted fields.");
   };
@@ -337,7 +352,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
                 inputMode="numeric"
                 autoComplete="tel"
                 maxLength={11}
-                placeholder="01XXXXXXXXX"
+                placeholder="e.g. 01712345678"
                 aria-invalid={showPhoneError || !!errors.phone}
                 aria-describedby={showPhoneError || errors.phone ? "mobile-error mobile-helper" : "mobile-helper"}
                 className="flex-1 h-full px-md bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-0 tabular-nums"
@@ -473,3 +488,4 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
     </>
   );
 }
+

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { track } from "@/lib/track";
 
 type CopyButtonProps = {
   value: string;
@@ -10,6 +11,7 @@ type CopyButtonProps = {
   ariaLabel?: string;
   className?: string;
   iconClassName?: string;
+  trackEvent?: "copy_bkash_number" | "copy_order_id";
 };
 
 export function CopyButton({
@@ -19,6 +21,7 @@ export function CopyButton({
   ariaLabel,
   className,
   iconClassName,
+  trackEvent,
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const fallbackRef = useRef<HTMLInputElement>(null);
@@ -53,13 +56,15 @@ export function CopyButton({
       if (el) {
         el.focus();
         el.select();
+        if (trackEvent) track(trackEvent);
         toast.info("Text selected. Press Ctrl+C to copy.");
         return;
       }
     }
 
+    if (trackEvent) track(trackEvent);
     markCopied();
-  }, [markCopied, value]);
+  }, [markCopied, trackEvent, value]);
 
   return (
     <span className="inline-flex">
@@ -69,7 +74,7 @@ export function CopyButton({
         aria-label={ariaLabel ?? `${label} ${value}`}
         className={
           className ??
-          "px-md py-sm rounded-sm bg-navy hover:bg-navy-hover text-on-navy font-label text-label-sm flex items-center gap-xs shrink-0 transition-colors duration-state-change"
+          "min-h-11 px-md py-sm rounded-sm bg-navy hover:bg-navy-hover text-on-navy font-label text-label-sm flex items-center gap-xs shrink-0 transition-colors duration-state-change"
         }
       >
         <span

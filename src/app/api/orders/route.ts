@@ -85,13 +85,13 @@ const createRequestSchema = z.object({
   note: noteSchema,
   client_token: z.string().trim().min(8).max(120),
   // ignored/optional from browser
-  qty: z.number().optional(),
-  price_charged: z.number().optional(),
-  variant_id: z.string().optional(),
-  src: z.string().optional(),
-  video_id: z.string().optional(),
-  session_id: z.string().optional(),
-  website: z.string().optional(), // honeypot
+  qty: z.number().int().min(1).max(10).optional(),
+  price_charged: z.number().positive().max(100000).optional(),
+  variant_id: z.string().max(120).optional(),
+  src: z.string().max(120).optional(),
+  video_id: z.string().max(120).optional(),
+  session_id: z.string().max(120).optional(),
+  website: z.string().max(200).optional(), // honeypot
 });
 
 const submitTrxRequestSchema = z.object({
@@ -100,7 +100,7 @@ const submitTrxRequestSchema = z.object({
   payer_number: bdPhoneSchema,
   trx_id: trxIdSchema,
   // phone may be sent by old clients but is never trusted
-  phone: z.string().optional(),
+  phone: z.string().max(30).optional(),
 });
 
 const resubmitTrxRequestSchema = z.object({
@@ -108,7 +108,7 @@ const resubmitTrxRequestSchema = z.object({
   order_id: orderIdSchema,
   trx_id: trxIdSchema,
   payer_number: bdPhoneSchema.optional(),
-  phone: z.string().optional(),
+  phone: z.string().max(30).optional(),
 });
 
 const reviewRequestSchema = z.object({
@@ -121,8 +121,8 @@ const reviewRequestSchema = z.object({
     .min(10, "Please write at least 10 characters.")
     .max(600, "Please keep your review under 600 characters."),
   photo_url: reviewPhotoUrlSchema.optional(),
-  phone: z.string().optional(),
-  website: z.string().optional(), // honeypot
+  phone: z.string().max(30).optional(),
+  website: z.string().max(200).optional(), // honeypot
 });
 
 const lookupRequestSchema = lookupBodySchema;
@@ -146,7 +146,11 @@ async function requireCookiePhone(orderId: string) {
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
-    body = await req.json();
+    const raw = await req.text();
+    if (raw.length > 20_000) {
+      return errorResponse("BAD_REQUEST", "Request too large.", 400);
+    }
+    body = JSON.parse(raw);
   } catch {
     return errorResponse("BAD_REQUEST", "Invalid request body.", 400);
   }
@@ -179,7 +183,7 @@ export async function POST(req: NextRequest) {
         }
 
         const config = await getStoreConfig();
-        const variant = getVariantContent(req.cookies, config);
+        const variant = await getVariantContent(req.cookies, config);
 
         const src = req.cookies.get("rk_src")?.value?.trim().slice(0, 120) || "";
         const videoId = req.cookies.get("rk_vid")?.value?.trim().slice(0, 120) || "";

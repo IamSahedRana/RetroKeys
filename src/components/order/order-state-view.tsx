@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { StoreConfig } from "@/lib/config";
 import type { GetOrderResponse } from "@/lib/types";
 import { SITE } from "@/lib/site";
@@ -58,7 +58,7 @@ function OrderCard({
           </span>
         </div>
       </div>
-      <CopyButton value={orderId} ariaLabel={`Copy order ID ${orderId}`} />
+      <CopyButton value={orderId} ariaLabel={`Copy order ID ${orderId}`} trackEvent="copy_order_id" />
     </section>
   );
 }
@@ -204,7 +204,7 @@ function StatusHeader({ orderId }: { orderId: string }) {
       <Link
         href={ROUTES.home}
         aria-label="Back to product page"
-        className="w-9 h-9 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change"
+        className="w-11 h-11 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change"
       >
         <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
           arrow_back
@@ -213,7 +213,7 @@ function StatusHeader({ orderId }: { orderId: string }) {
       <span className="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">
         Order {orderId}
       </span>
-      <span className="w-9" aria-hidden="true"></span>
+      <span className="w-11" aria-hidden="true"></span>
     </header>
   );
 }
@@ -456,52 +456,54 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
     return (
       <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col px-lg py-2xl gap-lg">
         <header className="flex flex-col items-center text-center gap-md pt-sm">
-          <ConfettiCheck tone="info" />
+          <ConfettiCheck tone="success" />
           <div className="flex flex-col gap-xs">
             <h1 className="font-headline text-headline-lg text-navy" data-design-text-token="headline-lg">
-              We received your TrxID
+              Order successfully received
             </h1>
             <p className="font-body text-body-sm text-on-surface-secondary text-pretty" data-design-text-token="body-sm">
-              Thank you, {firstName(data.order.name)}. We are verifying your bKash payment. Updates will be sent on
-              WhatsApp and appear here.
+              Thank you, {firstName(data.order.name)}. We&apos;ve received your order and payment details. You can track your order status anytime.
             </p>
           </div>
         </header>
 
-        <OrderCard orderId={orderId} pillLabel="Verifying" tone="warning" />
-
-        <section aria-label="Verification status" className="bg-light-blue border border-sky-blue rounded-md p-lg flex items-center gap-md">
-          <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px] text-navy" aria-hidden="true">
-              schedule
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-body text-body-sm text-on-light-blue" data-design-text-token="body-sm">
-              We are checking your payment now.
-            </span>
-            <span className="font-title text-title-md text-navy" data-design-text-token="title-md">
-              Refresh this page for the latest status
-            </span>
-          </div>
-        </section>
-
-        <Timeline
-          orderStatus={data.order.status}
-          paymentStatus={data.payment.status}
-          trxId={trxId}
-          createdAt={data.order.created_at}
-          verifiedAt={data.payment.verified_at}
-          delivery={data.delivery}
-          courierName={config.courierName}
-          estimatedRange={null}
-        />
+        <OrderCard orderId={orderId} pillLabel="Received" tone="success" />
 
         <ReceiptCard qty={data.order.qty} price={amountExpected} trxId={trxId} verified={false} />
 
         <NextStepsCard />
 
-        <Actions orderId={orderId} supportHref={supportHref} />
+        <div className="flex flex-col gap-md pt-xs">
+          <Link
+            href={ROUTES.trackWithId(orderId)}
+            className="w-full h-[48px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-md">Track order</span>
+          </Link>
+          <Link
+            href={ROUTES.home}
+            className="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-md">Continue shopping</span>
+          </Link>
+          {supportHref ? (
+            <a
+              href={supportHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-sm text-center font-label text-label-md text-success hover:underline"
+            >
+              <span data-design-text-token="label-md">Need help? WhatsApp us</span>
+            </a>
+          ) : (
+            <a
+              href={`mailto:${SITE.supportEmail}`}
+              className="py-sm text-center font-label text-label-md text-navy hover:underline"
+            >
+              <span data-design-text-token="label-md">Need help? Email {SITE.supportEmail}</span>
+            </a>
+          )}
+        </div>
       </main>
     );
   }
@@ -671,3 +673,4 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
     </main>
   );
 }
+

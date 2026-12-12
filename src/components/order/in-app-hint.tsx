@@ -63,7 +63,7 @@ export function InAppHint() {
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Dismiss in-app browser hint"
-        className="w-7 h-7 -mr-xs -mt-xs rounded-full flex items-center justify-center text-on-surface-secondary hover:bg-surface/60 shrink-0"
+        className="w-11 h-11 -mr-xs -mt-xs rounded-full flex items-center justify-center text-on-surface-secondary hover:bg-surface/60 shrink-0"
       >
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
           close

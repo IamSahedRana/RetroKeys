@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrderAccess } from "@/lib/auth";
@@ -19,6 +19,7 @@ import { InAppHint } from "@/components/order/in-app-hint";
 import { PaymentForm } from "@/components/order/payment-form";
 import { PhoneVerificationForm } from "@/components/order/phone-verification-form";
 import { ShareOrderLink } from "@/components/order/share-order-link";
+import { PaymentPageTracker } from "@/components/track/payment-page-tracker";
 
 export const instant = false;
 
@@ -113,7 +114,25 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
     redirect(ROUTES.order(orderId));
   }
 
-  const config = await getStoreConfig();
+  let config: Awaited<ReturnType<typeof getStoreConfig>>;
+  try {
+    config = await getStoreConfig();
+  } catch {
+    config = {
+      basePrice: 699,
+      compareAtPrice: 999,
+      bkashNumber: "",
+      deliveryWindow: "4-7 days",
+      marqueeText: "",
+      promoMarquee: "",
+      whatsappNumber: "",
+      activeExperiment: "",
+      offerDeadline: "",
+      batchLabel: "",
+      siteUrl: "",
+      courierName: "",
+    };
+  }
   const amount =
     data.payment.amount_expected > 0 ? data.payment.amount_expected : data.order.price_charged;
   const deadline = formatDeadline(data.payment.pay_deadline);
@@ -202,6 +221,7 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col pb-[96px]">
+      <PaymentPageTracker orderId={orderId} />
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
         <div className="flex items-center justify-between">
           <Link
@@ -260,7 +280,7 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
             {formatMoney(amount)}
           </span>
           <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
-            Full preorder payment · delivery included
+            Full preorder payment - delivery included
           </span>
         </section>
 
@@ -342,10 +362,10 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
                       {config.bkashNumber}
                     </span>
                     <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
-                      Personal · RetroKeys
+                      Personal - RetroKeys
                     </span>
                   </div>
-                  <CopyButton value={config.bkashNumber} ariaLabel="Copy bKash number" />
+                  <CopyButton value={config.bkashNumber} ariaLabel="Copy bKash number" trackEvent="copy_bkash_number" />
                 </div>
               </div>
             </li>
@@ -386,6 +406,7 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
               value={orderId}
               label="Copy order ID"
               ariaLabel={`Copy order ID ${orderId}`}
+              trackEvent="copy_order_id"
               className="w-full h-[44px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
               iconClassName="material-symbols-outlined text-[16px]"
             />
@@ -429,3 +450,4 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
     </main>
   );
 }
+

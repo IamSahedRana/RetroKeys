@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -75,15 +75,23 @@ export function TrackLookupForm({ prefilledOrderId = "", initialMessage }: Props
     const phone = normalizeBdPhone(values.phone);
 
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          intent: "lookup",
-          order_id: orderId,
-          phone,
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent: "lookup",
+            order_id: orderId,
+            phone,
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const json = (await res.json().catch(() => null)) as
         | { ok: true }
@@ -174,7 +182,7 @@ export function TrackLookupForm({ prefilledOrderId = "", initialMessage }: Props
           inputMode="numeric"
           autoComplete="tel"
           maxLength={11}
-          placeholder="01XXXXXXXXX"
+          placeholder="e.g. 01712345678"
           aria-invalid={!!errors.phone}
           aria-describedby={errors.phone ? "track-phone-error" : undefined}
           className={`w-full h-[48px] px-lg bg-surface text-on-surface border rounded-DEFAULT font-body text-body-md placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-2 tabular-nums ${
@@ -226,3 +234,4 @@ export function TrackLookupForm({ prefilledOrderId = "", initialMessage }: Props
     </form>
   );
 }
+

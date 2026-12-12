@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,15 +49,23 @@ export function PhoneVerificationForm({
     setFormError(null);
     const friendly = "We couldn't find an order with those details.";
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          intent: "lookup",
-          order_id: orderId,
-          phone: values.phone.trim(),
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent: "lookup",
+            order_id: orderId,
+            phone: values.phone.trim(),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       const json = (await res.json().catch(() => null)) as
         | { ok: true }
         | { ok: false; message?: string }
@@ -83,7 +91,7 @@ export function PhoneVerificationForm({
         <Link
           href={ROUTES.home}
           aria-label="Back to product page"
-          className="w-9 h-9 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change"
+          className="w-11 h-11 -ml-sm rounded-full flex items-center justify-center text-navy hover:bg-panel-grey transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
             arrow_back
@@ -92,7 +100,7 @@ export function PhoneVerificationForm({
         <span className="font-headline text-headline-sm text-navy" data-design-text-token="headline-sm">
           Order {orderId}
         </span>
-        <span className="w-9" aria-hidden="true"></span>
+        <span className="w-11" aria-hidden="true"></span>
       </header>
 
       <div className="px-lg py-2xl flex flex-col gap-xl flex-1">
@@ -141,7 +149,7 @@ export function PhoneVerificationForm({
                 inputMode="numeric"
                 autoComplete="tel"
                 maxLength={11}
-                placeholder="01XXXXXXXXX"
+                placeholder="e.g. 01712345678"
                 aria-invalid={!!errors.phone}
                 className="flex-1 h-full px-md bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-0 tabular-nums"
                 {...register("phone")}
@@ -184,3 +192,5 @@ export function PhoneVerificationForm({
     </main>
   );
 }
+
+

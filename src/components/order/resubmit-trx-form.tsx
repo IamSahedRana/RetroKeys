@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import {
   TRX_ID_REGEX,
 } from "@/lib/validators";
 import { ROUTES } from "@/lib/routes";
+import { track } from "@/lib/track";
 
 const resubmitSchema = z.object({
   trx_id: z
@@ -67,19 +68,28 @@ export function ResubmitTrxForm({
 
   const onSubmit = async (values: ResubmitValues) => {
     setFormError(null);
+    track("trx_resubmit", { order_id_present: true });
     const payerNumber = normalizeBdPhone(values.payer_number);
 
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          intent: "resubmit_trx",
-          order_id: orderId,
-          trx_id: normalizeTrxId(values.trx_id),
-          ...(payerNumber ? { payer_number: payerNumber } : {}),
-        }),
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent: "resubmit_trx",
+            order_id: orderId,
+            trx_id: normalizeTrxId(values.trx_id),
+            ...(payerNumber ? { payer_number: payerNumber } : {}),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const json = (await res.json().catch(() => null)) as
         | { ok: true }
@@ -184,7 +194,7 @@ export function ResubmitTrxForm({
           inputMode="numeric"
           autoComplete="tel"
           maxLength={11}
-          placeholder="01XXXXXXXXX"
+          placeholder="e.g. 01712345678"
           aria-invalid={!!errors.payer_number}
           aria-describedby={errors.payer_number ? "resubmit-payer-error" : undefined}
           className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 tabular-nums ${
@@ -223,6 +233,7 @@ export function ResubmitTrxForm({
             href={supportHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("whatsapp_click", { position: "resubmit_support" })}
             className="w-full h-[48px] bg-surface hover:bg-panel-grey border border-outline text-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
           >
             <span className="material-symbols-outlined text-[18px] text-success" aria-hidden="true">
@@ -245,3 +256,4 @@ export function ResubmitTrxForm({
     </form>
   );
 }
+

@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "retro-keys",
   "version": "0.1.0",
   "private": true,
@@ -8,6 +8,7 @@
     "start": "node init && next start",
     "lint": "eslint",
     "check": "tsc --noEmit && eslint . && next build",
+    "check:links": "node scripts/check-links.mjs",
     "assets": "node scripts/extract-assets.mjs"
   },
   "dependencies": {

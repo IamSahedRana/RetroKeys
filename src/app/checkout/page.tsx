@@ -6,6 +6,7 @@ import { getVariantContent } from "@/lib/variant";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { CheckoutForm } from "@/components/store/checkout-form";
+import { TrackOnMount } from "@/components/track/track-on-mount";
 
 export const metadata: Metadata = {
   title: "Checkout - Delivery details | RetroKeys",
@@ -38,7 +39,7 @@ export default async function CheckoutPage() {
     courierName: "",
   };
 
-  const variant = getVariantContent(cookieStore, resolvedConfig);
+  const variant = await getVariantContent(cookieStore, resolvedConfig);
   const hasRequiredConfig =
     !configError &&
     Number.isFinite(resolvedConfig.basePrice) &&
@@ -81,6 +82,7 @@ export default async function CheckoutPage() {
 
   return (
     <main className="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col pb-[96px]">
+      <TrackOnMount event="checkout_view" meta={{ page: "checkout" }} />
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
         <div className="flex items-center justify-between">
           <Link

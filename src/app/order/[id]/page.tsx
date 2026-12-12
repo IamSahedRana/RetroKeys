@@ -104,7 +104,25 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     redirect(ROUTES.orderPay(orderId));
   }
 
-  const config = await getStoreConfig();
+  let config: Awaited<ReturnType<typeof getStoreConfig>>;
+  try {
+    config = await getStoreConfig();
+  } catch {
+    config = {
+      basePrice: 699,
+      compareAtPrice: 999,
+      bkashNumber: "",
+      deliveryWindow: "4-7 days",
+      marqueeText: "",
+      promoMarquee: "",
+      whatsappNumber: "",
+      activeExperiment: "",
+      offerDeadline: "",
+      batchLabel: "",
+      siteUrl: "",
+      courierName: "",
+    };
+  }
 
   return <OrderStateView data={data} config={config} phone={access.phone} />;
 }

@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
+import { track } from "@/lib/track";
 
 type AccordionItemData = {
   title: string;
@@ -19,7 +20,11 @@ export function InfoAccordion({ items }: { items: AccordionItemData[] }) {
           <div key={item.title} className="accordion-item" data-open={isOpen ? "true" : "false"}>
             <button
               type="button"
-              onClick={() => setOpenIndex(isOpen ? null : index)}
+              onClick={() => {
+                const next = isOpen ? null : index;
+                if (next !== null) track("faq_open", { which: item.title });
+                setOpenIndex(next);
+              }}
               className={`w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change ${isOpen ? "bg-light-blue" : ""}`}
               aria-expanded={isOpen}
             >
@@ -56,7 +61,11 @@ export function DarkFaqAccordion({ items }: { items: { question: string; answer:
           <div key={item.question} className="accordion-item" data-open={isOpen ? "true" : "false"}>
             <button
               type="button"
-              onClick={() => setOpenIndex(isOpen ? null : index)}
+              onClick={() => {
+                const next = isOpen ? null : index;
+                if (next !== null) track("faq_open", { which: item.question });
+                setOpenIndex(next);
+              }}
               className={`w-full flex items-center justify-between gap-md py-md px-sm rounded-DEFAULT text-left transition-colors duration-state-change ${isOpen ? "bg-navy-hover" : ""}`}
               aria-expanded={isOpen}
             >
@@ -88,12 +97,16 @@ export function PlusFaqAccordion({ items }: { items: { question: string; answer:
           <div key={item.question} className="accordion-item" data-open={isOpen ? "true" : "false"}>
             <button
               type="button"
-              onClick={() => setOpenIndex(isOpen ? null : index)}
+              onClick={() => {
+                const next = isOpen ? null : index;
+                if (next !== null) track("faq_open", { which: item.question });
+                setOpenIndex(next);
+              }}
               className="w-full flex items-center justify-between gap-md py-md text-left"
               aria-expanded={isOpen}
             >
               <span className="font-label text-label-lg text-on-panel-grey" data-design-text-token="label-lg">{item.question}</span>
-              <span className="plus-icon font-headline text-title-md text-on-panel-grey shrink-0">{isOpen ? "−" : "+"}</span>
+              <span className="plus-icon font-headline text-title-md text-on-panel-grey shrink-0" aria-hidden="true">{isOpen ? "−" : "+"}</span>
             </button>
             {isOpen ? (
               <div className="accordion-content">

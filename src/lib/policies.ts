@@ -84,7 +84,7 @@ export const POLICIES: Record<PolicySlug, PolicyPage> = {
       {
         heading: "Orders and payment",
         paragraphs: [
-          "RetroKeys accepts prepaid orders paid by bKash Send Money only. Cash on delivery is not available.",
+          "RetroKeys accepts prepaid orders paid by bKash Send Money only.",
           "An order is confirmed for processing after your bKash payment is verified.",
         ],
       },
