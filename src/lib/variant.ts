@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import type { StoreConfig } from "@/lib/config";
 import { getExperiments } from "@/lib/sheets";

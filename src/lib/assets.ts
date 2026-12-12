@@ -1,4 +1,4 @@
-﻿export type Asset = {
+export type Asset = {
   src: string;
   alt: string;
 };

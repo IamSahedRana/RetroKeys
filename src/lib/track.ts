@@ -1,4 +1,4 @@
-﻿export type TrackMeta = Record<string, string | number | boolean | null>;
+export type TrackMeta = Record<string, string | number | boolean | null>;
 
 type TrackEventName =
   | "page_view"

@@ -1,4 +1,4 @@
-﻿import { after, NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { logEvents } from "@/lib/sheets";
 

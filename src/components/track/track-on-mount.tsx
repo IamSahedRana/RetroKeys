@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import { track, trackScrollDepth, type TrackMeta } from "@/lib/track";

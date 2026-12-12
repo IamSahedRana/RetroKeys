@@ -1,4 +1,4 @@
-﻿import type { Experiment } from "@/lib/types";
+import type { Experiment } from "@/lib/types";
 
 export const EXP_COOKIE = "rk_exp";
 export const EXP_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;

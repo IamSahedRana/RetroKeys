@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { StoreConfig } from "@/lib/config";
 import type { GetOrderResponse } from "@/lib/types";
 import { SITE } from "@/lib/site";
