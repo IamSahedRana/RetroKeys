@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { Clarity } from "@/components/Clarity";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -13,6 +14,11 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "RetroKeys",
   description: "RetroKeys - Retro Audio recorder keychain",
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+    shortcut: "/icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -36,11 +42,28 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">
-        <div className="mx-auto min-h-screen w-full max-w-[390px] bg-surface">
+      <body className="antialiased bg-surface">
+        <div className="mx-auto min-h-screen w-full bg-surface">
           {children}
         </div>
-        <Toaster position="top-center" />
+        <Toaster
+          position="top-center"
+          offset={16}
+          mobileOffset={12}
+          gap={8}
+          visibleToasts={3}
+          closeButton
+          toastOptions={{
+            duration: 3200,
+            classNames: {
+              toast: "cn-toast shadow-soft border border-outline-variant bg-surface text-on-surface",
+              title: "font-label text-label-md",
+              description: "font-body text-body-sm text-on-surface-secondary",
+              closeButton: "bg-surface border-outline-variant text-on-surface-secondary hover:bg-panel-grey",
+            },
+          }}
+        />
+        <Clarity />
       </body>
     </html>
   );

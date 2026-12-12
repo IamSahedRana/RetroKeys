@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { getStoreConfig } from "@/lib/config";
 import { getReviews } from "@/lib/sheets";
@@ -15,6 +16,8 @@ import { StarDisplay } from "@/components/store/star-display";
 import { DarkFaqAccordion, InfoAccordion, PlusFaqAccordion } from "@/components/store/accordions";
 import { StickyElements } from "@/components/store/sticky-elements";
 import { TrackOrderForm } from "@/components/store/track-order-form";
+import { TrackOnMount } from "@/components/track/track-on-mount";
+import { TrackedAnchor, TrackedLink } from "@/components/track/tracked-link";
 
 // Data revalidation is handled by cached Sheets reads (revalidate: 60).
 
@@ -42,13 +45,14 @@ function buildWhatsAppHref(number: string, message: string): string {
 }
 
 export default async function HomePage() {
+  await connection();
   const cookieStore = await cookies();
   const [config, reviewsData] = await Promise.all([
     getStoreConfig(),
     getReviews().catch(() => null),
   ]);
 
-  const variant = getVariantContent(cookieStore, config);
+  const variant = await getVariantContent(cookieStore, config);
   const reviews = reviewsData?.reviews ?? [];
   const stats = reviewsData?.stats ?? null;
   const showReviews = Boolean(stats && stats.approved_count >= 3 && reviews.length > 0);
@@ -56,6 +60,14 @@ export default async function HomePage() {
     stats && stats.approved_count >= 3 && stats.avg_rating > 0 && reviews.length > 0,
   );
   const showDeliveredPill = Boolean(stats && stats.delivered_count > 0);
+  const showBatchAvailability = Boolean(config.batchLabel.trim() && stats && stats.units_available > 0);
+  const offerDeadlineDate = config.offerDeadline ? new Date(config.offerDeadline) : null;
+  // eslint-disable-next-line react-hooks/purity -- server-side comparison against current time to gate an expired deadline
+  const now = Date.now();
+  const showOfferDeadline = Boolean(
+    offerDeadlineDate && !Number.isNaN(offerDeadlineDate.getTime()) && offerDeadlineDate.getTime() > now,
+  );
+  const showOrdersThisWeek = Boolean(stats && stats.orders_this_week >= 5);
 
   const whatsappMessage = `Hi RetroKeys, I want to order the ${SITE.productName} (${SITE.offerLabel} - ${formatTk(variant.price)}).`;
   const whatsappHref = buildWhatsAppHref(config.whatsappNumber, whatsappMessage);
@@ -78,21 +90,27 @@ export default async function HomePage() {
       ) : null}
 
       {/* 2. HEADER */}
-      <header className="w-full h-[64px] bg-surface px-lg flex items-center justify-between border-b border-outline-variant">
-        <a href="#top" className="font-brand text-brand-wordmark text-navy" data-design-text-token="brand-wordmark">{SITE.name}</a>
-        <Link href={ROUTES.track} className="bg-light-blue border border-sky-blue text-navy rounded-full px-md py-xs inline-flex items-center gap-xs hover:bg-sky-blue/20 transition-colors duration-state-change">
-          <span className="material-symbols-outlined text-[18px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
-          <span className="font-label text-label-md text-navy whitespace-nowrap" data-design-text-token="label-md">Track Order</span>
-        </Link>
+      <header className="w-full border-b border-outline-variant bg-surface">
+        <div className="mx-auto flex h-[64px] w-full max-w-[1280px] items-center justify-between px-lg md:px-2xl">
+          <a href="#top" className="font-brand text-brand-wordmark text-navy" data-design-text-token="brand-wordmark">{SITE.name}</a>
+          <Link href={ROUTES.track} className="bg-light-blue border border-sky-blue text-navy rounded-full px-md py-xs inline-flex items-center gap-xs hover:bg-sky-blue/20 transition-colors duration-state-change">
+            <span className="material-symbols-outlined text-[18px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
+            <span className="font-label text-label-md text-navy whitespace-nowrap" data-design-text-token="label-md">Track Order</span>
+          </Link>
+        </div>
       </header>
 
-      <main id="top" className="flex flex-col pb-[88px]">
+      <main id="top" className="mx-auto flex w-full max-w-[1280px] flex-col pb-[88px]">
+        <TrackOnMount event="page_view" meta={{ page: "home" }} scrollDepth />
 
-        {/* 3. HERO GALLERY */}
-        <HeroGallery />
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-2xl lg:items-start lg:px-2xl lg:pt-xl">
+          {/* 3. HERO GALLERY */}
+          <div className="lg:sticky lg:top-md">
+            <HeroGallery />
+          </div>
 
-        {/* 4. PRODUCT INFO */}
-        <section id="product-info" className="px-lg pt-lg flex flex-col gap-md">
+          {/* 4. PRODUCT INFO */}
+          <section id="product-info" className="px-lg pt-lg lg:px-0 lg:pt-0 lg:max-w-[560px] flex flex-col gap-md">
           {/* Rating */}
           {showRatingLine && stats ? (
             <div className="flex items-center gap-xs">
@@ -153,31 +171,65 @@ export default async function HomePage() {
             </div>
           </div>
 
+          {showBatchAvailability || showOfferDeadline || showOrdersThisWeek ? (
+            <div className="flex flex-wrap gap-xs">
+              {showBatchAvailability && stats ? (
+                <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">inventory_2</span>
+                  <span>{config.batchLabel} · {stats.units_available} left</span>
+                </span>
+              ) : null}
+              {showOrdersThisWeek && stats ? (
+                <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
+                  <span>{stats.orders_this_week} orders this week</span>
+                </span>
+              ) : null}
+              {showOfferDeadline && offerDeadlineDate ? (
+                <span className="inline-flex items-center gap-xs rounded-full bg-amber-tint border border-amber/20 px-md py-xs font-label text-label-sm text-on-surface">
+                  <span className="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">schedule</span>
+                  <span>
+                    Offer ends{" "}
+                    {offerDeadlineDate.toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
           {/* Primary CTA: ORDER NOW + WhatsApp Order CTA */}
           <div id="hero-buy-buttons" className="flex flex-col gap-sm pt-xs">
-            <Link
+            <TrackedLink
               href={ROUTES.checkout}
+              event="order_now_click"
+              meta={{ position: "hero" }}
               data-component-id="button-primary"
               data-component-type="button"
               data-component-variant="primary"
               className="w-full min-h-12 px-2xl bg-navy hover:bg-navy-hover text-on-navy rounded-sm uppercase font-label text-label-lg flex items-center justify-center transition-colors duration-state-change ease-state-change"
             >
               <span data-design-text-token="label-lg">{variant.ctaText}</span>
-            </Link>
+            </TrackedLink>
 
             {whatsappHref ? (
               <>
-                <a
+                <TrackedAnchor
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  event="whatsapp_click"
+                  meta={{ position: "hero" }}
                   className="w-full min-h-12 px-lg bg-surface hover:bg-success-tint border-2 border-success text-success rounded-sm flex items-center justify-center gap-sm transition-colors duration-state-change ease-state-change"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
                     <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2ZM17.6 15.93C17.36 16.6 16.21 17.21 15.67 17.29C15.17 17.36 14.54 17.39 13.84 17.17C13.42 17.04 12.88 16.86 12.19 16.56C9.3 15.31 7.41 12.4 7.26 12.2C7.12 12.01 6.08 10.63 6.08 9.2C6.08 7.77 6.83 7.07 7.1 6.78C7.37 6.49 7.68 6.42 7.88 6.42C8.08 6.42 8.27 6.42 8.44 6.43C8.62 6.44 8.86 6.36 9.1 6.94C9.34 7.53 9.93 8.97 10 9.11C10.07 9.25 10.12 9.42 10.02 9.61C9.92 9.81 9.87 9.93 9.73 10.09C9.59 10.25 9.44 10.45 9.31 10.58C9.17 10.72 9.03 10.87 9.19 11.14C9.35 11.41 9.9 12.31 10.71 13.03C11.75 13.96 12.63 14.25 12.91 14.39C13.19 14.53 13.35 14.51 13.52 14.32C13.69 14.13 14.24 13.48 14.43 13.19C14.62 12.9 14.81 12.95 15.08 13.05C15.35 13.15 16.79 13.86 17.08 14C17.37 14.15 17.56 14.22 17.63 14.34C17.71 14.46 17.71 15.05 17.6 15.93Z" />
                   </svg>
                   <span className="font-label text-label-lg uppercase" data-design-text-token="label-lg">ORDER VIA WHATSAPP</span>
-                </a>
+                </TrackedAnchor>
                 <p className="font-body text-caption-xs text-on-surface-secondary text-center" data-design-text-token="caption-xs">Or tap above to order directly via WhatsApp message</p>
               </>
             ) : null}
@@ -186,56 +238,7 @@ export default async function HomePage() {
           {/* Animated Free Delivery Micro-Trust Line */}
           <div className="w-full py-xs flex items-center justify-center gap-xs text-on-surface-secondary">
             <span className="material-symbols-outlined text-[16px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
-            <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery — No extra shipping charge</span>
-          </div>
-
-          {/* Fast Order Progress List */}
-          <div aria-label="Order progress timeline" className="bg-panel-grey border border-outline-variant rounded-md p-md flex flex-col gap-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-title text-title-sm text-navy" data-design-text-token="title-sm">Fast Order Progress</span>
-              <span className="px-sm py-0.5 rounded-full bg-light-blue text-navy font-label text-label-sm" data-design-text-token="label-sm">{config.deliveryWindow}</span>
-            </div>
-            <ol className="flex flex-col">
-              <li className="flex items-start gap-sm pb-md relative">
-                <span className="w-6 h-6 rounded-full bg-success-tint text-success flex items-center justify-center shrink-0 z-10">
-                  <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check</span>
-                </span>
-                <div className="w-0.5 bg-success/30 absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-navy" data-design-text-token="label-md">Order Placed &amp; Reserved</span>
-                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Instant confirmation — Today</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-sm pb-md relative">
-                <span className="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">inventory_2</span>
-                </span>
-                <div className="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-navy" data-design-text-token="label-md">Audio Tested &amp; Packed</span>
-                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Within 24–48 hours after payment is verified</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-sm pb-md relative">
-                <span className="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">local_shipping</span>
-                </span>
-                <div className="w-0.5 bg-outline-variant absolute left-3 -translate-x-1/2 top-6 bottom-0" aria-hidden="true"></div>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-navy" data-design-text-token="label-md">Express Courier &amp; WhatsApp tracking updates</span>
-                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Dispatched via {config.courierName || "courier"}</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-sm relative">
-                <span className="w-6 h-6 rounded-full bg-light-blue text-navy flex items-center justify-center shrink-0 z-10">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">home</span>
-                </span>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-navy" data-design-text-token="label-md">Delivered to Your Doorstep</span>
-                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">{config.deliveryWindow} — 7-day easy replacement</span>
-                </div>
-              </li>
-            </ol>
+            <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery - No extra shipping charge</span>
           </div>
 
           {/* Thin grey divider */}
@@ -255,6 +258,7 @@ export default async function HomePage() {
             </div>
           ) : null}
         </section>
+        </div>
 
         {/* 5. UGC VIDEO CAROUSEL */}
         <UgcCarousel />
@@ -323,7 +327,7 @@ export default async function HomePage() {
         </section>
 
         {/* 8. FEATURE BLOCKS (a, b, c) */}
-        <section aria-label="How it works" className="mt-section px-lg flex flex-col gap-section">
+        <section aria-label="How it works" className="mt-section px-lg md:px-2xl md:px-2xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-section">
           {/* a) How to record audio ? */}
           <div className="flex flex-col gap-md">
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">How to record audio ?</h2>
@@ -388,7 +392,7 @@ export default async function HomePage() {
         </section>
 
         {/* 11. FEATURE BLOCKS continued (d, e) */}
-        <section aria-label="Design and gifting" className="mt-section px-lg flex flex-col gap-section">
+        <section aria-label="Design and gifting" className="mt-section px-lg md:px-2xl grid grid-cols-1 md:grid-cols-2 gap-section">
           <div className="flex flex-col gap-md">
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Minimal, retro design</h2>
             <p className="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Styled after the iconic classic cassette player, this charming little keychain brings a wave of nostalgia with its clean, minimalist look. The soft baby blue finish, retro typography, and vintage cassette detailing make it a timeless accessory that stands out from the crowd</p>
@@ -403,8 +407,8 @@ export default async function HomePage() {
         </section>
 
         {/* 12. COMPARISON TABLE */}
-        <section aria-label="Comparison" className="mt-section px-lg flex justify-center">
-          <div className="w-full grid grid-cols-[1.35fr_0.95fr_0.7fr] items-stretch gap-sm">
+        <section aria-label="Comparison" className="mt-section px-lg md:px-2xl flex justify-center">
+          <div className="w-full max-w-[720px] grid grid-cols-[1.35fr_0.95fr_0.7fr] items-stretch gap-sm">
             <div className="flex flex-col">
               <div className="h-[64px]"></div>
               <div className="bg-surface rounded-md shadow-soft flex-1 grid grid-rows-3 divide-y divide-outline-variant px-sm">
@@ -485,7 +489,7 @@ export default async function HomePage() {
           <path d="M0,20 C110,2 260,34 390,14 L390,36 L0,36 Z" fill="#1F2937"></path>
         </svg>
 
-        <div className="bg-navy text-on-navy px-lg pt-lg pb-2xl flex flex-col gap-lg">
+        <div className="bg-navy text-on-navy px-lg pt-lg pb-[104px] flex flex-col gap-lg">
           <div className="flex flex-col gap-sm">
             <h2 className="font-headline text-headline-md text-on-navy" data-design-text-token="headline-md">Quick links</h2>
             <nav aria-label="Quick links" className="flex flex-col gap-xs">
@@ -513,11 +517,16 @@ export default async function HomePage() {
           </p>
 
           <div className="flex justify-center pt-xs">
-            <span className="animate-credit-shimmer inline-flex items-center gap-xs px-md py-xs rounded-full border border-on-navy/20 text-on-navy">
+            <a
+              href="https://iamsahed.asf.run/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="animate-credit-shimmer inline-flex items-center gap-xs px-md py-xs rounded-full border border-on-navy/20 text-on-navy hover:border-sky-blue transition-colors duration-state-change"
+            >
               <span className="w-2 h-2 rounded-full bg-sky-blue animate-pulse shrink-0" aria-hidden="true"></span>
-              <span className="font-body text-caption-xs text-on-navy/80" data-design-text-token="caption-xs">Design &amp; Developed by:</span>
+              <span className="font-body text-caption-xs text-on-navy/80" data-design-text-token="caption-xs">Design &amp; Maintained by:</span>
               <span className="font-label text-label-sm text-sky-blue" data-design-text-token="label-sm">Abdulla Sahed</span>
-            </span>
+            </a>
           </div>
         </div>
       </footer>
@@ -533,3 +542,4 @@ export default async function HomePage() {
     </>
   );
 }
+

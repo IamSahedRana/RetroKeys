@@ -1,25 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import type { Review } from "@/lib/types";
 import { StarDisplay } from "@/components/store/star-display";
+import { track } from "@/lib/track";
 
 export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
   const [api, setApi] = useState<CarouselApi>();
   const [progress, setProgress] = useState(0);
+  const readyRef = useRef(false);
 
   const updateProgress = useCallback((emblaApi: CarouselApi) => {
     if (!emblaApi) return;
     const max = emblaApi.scrollSnapList().length - 1;
     const current = emblaApi.selectedScrollSnap();
     setProgress(max > 0 ? (current / max) * 100 : 0);
+    if (readyRef.current) {
+      track("review_scroll", { index: current });
+    }
   }, []);
 
   useEffect(() => {
     if (!api) return;
     const onChange = () => updateProgress(api);
-    queueMicrotask(onChange);
+    queueMicrotask(() => {
+      onChange();
+      readyRef.current = true;
+    });
     api.on("select", onChange);
     api.on("reInit", onChange);
     return () => {
@@ -73,7 +81,7 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
           type="button"
           aria-label="Previous review"
           onClick={() => api?.scrollPrev()}
-          className="absolute left-sm top-[123px] -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change"
+          className="absolute left-sm top-[123px] -translate-y-1/2 w-11 h-11 rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
         </button>
@@ -81,7 +89,7 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
           type="button"
           aria-label="Next review"
           onClick={() => api?.scrollNext()}
-          className="absolute right-sm top-[123px] -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change"
+          className="absolute right-sm top-[123px] -translate-y-1/2 w-11 h-11 rounded-full bg-navy/70 text-on-navy shadow-soft flex items-center justify-center z-10 hover:bg-navy transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
         </button>

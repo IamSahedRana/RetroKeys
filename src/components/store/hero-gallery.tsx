@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { ASSETS } from "@/lib/assets";
+import { track } from "@/lib/track";
 
 const slides = [
   { ...ASSETS.hero01, fit: "contain" as const, bg: "bg-surface" },
@@ -21,16 +22,24 @@ const slides = [
 export function HeroGallery() {
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
+  const readyRef = useRef(false);
 
   const onSelect = useCallback((emblaApi: CarouselApi) => {
     if (!emblaApi) return;
-    setSelected(emblaApi.selectedScrollSnap());
+    const index = emblaApi.selectedScrollSnap();
+    setSelected(index);
+    if (readyRef.current) {
+      track("gallery_swipe", { index });
+    }
   }, []);
 
   useEffect(() => {
     if (!api) return;
     const handleSelect = () => onSelect(api);
-    queueMicrotask(handleSelect);
+    queueMicrotask(() => {
+      handleSelect();
+      readyRef.current = true;
+    });
     api.on("select", handleSelect);
     api.on("reInit", handleSelect);
     return () => {
@@ -45,7 +54,7 @@ export function HeroGallery() {
 
   return (
     <section aria-label="Product gallery" className="w-full">
-      <div className="relative w-full h-[330px] bg-backdrop-grey overflow-hidden">
+      <div className="relative w-full h-[330px] md:h-[460px] lg:h-[560px] bg-backdrop-grey overflow-hidden">
         <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="h-full w-full [&>div]:h-full">
           <CarouselContent className="ml-0 h-full">
             {slides.map((slide, index) => (
@@ -56,7 +65,7 @@ export function HeroGallery() {
                     alt={slide.alt}
                     fill
                     priority={index === 0}
-                    sizes="390px"
+                    sizes="(min-width: 1024px) 55vw, (min-width: 768px) 100vw, 100vw"
                     className={slide.fit === "contain" ? "object-contain" : "object-cover"}
                   />
                 </div>
@@ -69,7 +78,7 @@ export function HeroGallery() {
           type="button"
           aria-label="Previous image"
           onClick={() => api?.scrollPrev()}
-          className="absolute left-sm top-1/2 -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/60 text-on-navy flex items-center justify-center z-10"
+          className="absolute left-sm top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-navy/60 text-on-navy flex items-center justify-center z-10"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
         </button>
@@ -77,21 +86,24 @@ export function HeroGallery() {
           type="button"
           aria-label="Next image"
           onClick={() => api?.scrollNext()}
-          className="absolute right-sm top-1/2 -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-navy/60 text-on-navy flex items-center justify-center z-10"
+          className="absolute right-sm top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-navy/60 text-on-navy flex items-center justify-center z-10"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
         </button>
       </div>
 
-      <div id="hero-dots" className="flex items-center justify-center gap-1.5 py-md">
+      <div id="hero-dots" className="flex items-center justify-center gap-0 py-xs">
         {slides.map((_, index) => (
           <button
             key={index}
             type="button"
             onClick={() => goTo(index)}
             aria-label={`Slide ${index + 1}`}
-            className={index === selected ? "w-2 h-2 rounded-full bg-navy" : "w-1.5 h-1.5 rounded-full bg-outline"}
-          />
+            aria-current={index === selected ? "true" : undefined}
+            className="flex h-11 w-5 items-center justify-center"
+          >
+            <span className={index === selected ? "h-2 w-2 rounded-full bg-navy" : "h-1.5 w-1.5 rounded-full bg-outline"} />
+          </button>
         ))}
       </div>
 
@@ -103,7 +115,7 @@ export function HeroGallery() {
             const el = document.getElementById("thumb-strip");
             el?.scrollBy({ left: -140, behavior: "smooth" });
           }}
-          className="w-6 h-6 shrink-0 flex items-center justify-center text-navy"
+          className="w-11 h-11 shrink-0 flex items-center justify-center text-navy"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
         </button>
@@ -136,7 +148,7 @@ export function HeroGallery() {
             const el = document.getElementById("thumb-strip");
             el?.scrollBy({ left: 140, behavior: "smooth" });
           }}
-          className="w-6 h-6 shrink-0 flex items-center justify-center text-navy"
+          className="w-11 h-11 shrink-0 flex items-center justify-center text-navy"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
         </button>
