@@ -12,6 +12,7 @@ type StickyElementsProps = {
   productName: string;
   whatsappNumber: string;
   whatsappHref: string;
+  checkoutHref?: string;
 };
 
 function formatTk(amount: number): string {
@@ -25,6 +26,7 @@ export function StickyElements({
   productName,
   whatsappNumber,
   whatsappHref,
+  checkoutHref = ROUTES.checkout,
 }: StickyElementsProps) {
   const [showSticky, setShowSticky] = useState(false);
 
@@ -88,7 +90,7 @@ export function StickyElements({
             </div>
           </div>
           <Link
-            href={ROUTES.checkout}
+            href={checkoutHref}
             onClick={() => track("order_now_click", { position: "sticky" })}
             className="w-[108px] h-[44px] bg-navy hover:bg-navy-hover text-on-navy rounded-sm font-label text-label-md flex items-center justify-center shrink-0"
           >

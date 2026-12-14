@@ -6,6 +6,12 @@ export const PRICE_BY_QTY: Record<1 | 2 | 3, number> = {
   3: 899,
 };
 
+export const COMPARE_AT_BY_QTY: Record<1 | 2 | 3, number> = {
+  1: 499,
+  2: 899,
+  3: 1249,
+};
+
 export function normalizeQty(value: unknown): 1 | 2 | 3 {
   const n = typeof value === "number" ? value : Number(value);
   if (n === 3) return 3;
@@ -18,10 +24,7 @@ export function getPriceForQty(qty: unknown): number {
 }
 
 export function getCompareAtForQty(qty: unknown): number {
-  const q = normalizeQty(qty);
-  if (q === 1) return 699;
-  if (q === 2) return 1398;
-  return 2097;
+  return COMPARE_AT_BY_QTY[normalizeQty(qty)];
 }
 
 export function getSavingsForQty(qty: unknown): number {
