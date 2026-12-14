@@ -137,9 +137,10 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initia
     // URL qty takes priority (user selected from homepage)
     const urlQty = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("qty") : null;
     const hasUrlQty = urlQty === "1" || urlQty === "2" || urlQty === "3";
-    if (!initialQty && hasUrlQty) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- apply URL-selected qty on mount only
+    if (hasUrlQty) {
       setQty(urlQty === "1" ? 1 : urlQty === "2" ? 2 : 3);
+    } else if (initialQty === 1 || initialQty === 2 || initialQty === 3) {
+      setQty(initialQty);
     }
 
     try {
@@ -157,7 +158,7 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initia
         note: typeof draft.note === "string" ? draft.note : current.note,
         website: "",
       });
-      if (!initialQty && !hasUrlQty && (draft.qty === 1 || draft.qty === 2 || draft.qty === 3)) {
+      if (!hasUrlQty && !(initialQty === 1 || initialQty === 2 || initialQty === 3) && (draft.qty === 1 || draft.qty === 2 || draft.qty === 3)) {
         setQty(draft.qty);
       }
     } catch {
