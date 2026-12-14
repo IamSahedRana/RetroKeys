@@ -7,15 +7,14 @@ import { ASSETS } from "@/lib/assets";
 import { track } from "@/lib/track";
 
 const slides = [
-  { ...ASSETS.hero01, fit: "contain" as const, bg: "bg-surface" },
-  { ...ASSETS.hero02, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero03, fit: "cover" as const, bg: "" },
+  { ...ASSETS.hero08, fit: "contain" as const, bg: "bg-surface" },
+  { ...ASSETS.hero09, fit: "contain" as const, bg: "bg-surface" },
+  { ...ASSETS.hero02, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero04, fit: "cover" as const, bg: "" },
   { ...ASSETS.hero05, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero06, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero07, fit: "contain" as const, bg: "bg-surface" },
-  { ...ASSETS.hero08, fit: "contain" as const, bg: "bg-surface" },
-  { ...ASSETS.hero09, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero10, fit: "contain" as const, bg: "bg-surface" },
 ];
 

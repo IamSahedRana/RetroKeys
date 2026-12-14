@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { getStoreConfig } from "@/lib/config";
-import { getVariantContent } from "@/lib/variant";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { CheckoutForm } from "@/components/store/checkout-form";
@@ -13,9 +11,21 @@ export const metadata: Metadata = {
   description: "Enter your delivery details to place your RetroKeys order.",
 };
 
-export default async function CheckoutPage() {
-  const cookieStore = await cookies();
+function normalizeWaNumber(raw: string): string {
+  const digits = raw.replace(/[^\d]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("0")) return `880${digits.slice(1)}`;
+  return digits;
+}
 
+function buildWhatsAppHref(number: string, message: string): string {
+  const normalized = normalizeWaNumber(number);
+  if (!normalized) return "";
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}
+
+export default async function CheckoutPage() {
   let configError = false;
   let config = null as Awaited<ReturnType<typeof getStoreConfig>> | null;
   try {
@@ -28,7 +38,7 @@ export default async function CheckoutPage() {
     basePrice: 699,
     compareAtPrice: 999,
     bkashNumber: "",
-    deliveryWindow: "4–7 days",
+    deliveryWindow: "4-7 days",
     marqueeText: "",
     promoMarquee: "",
     whatsappNumber: "",
@@ -39,14 +49,16 @@ export default async function CheckoutPage() {
     courierName: "",
   };
 
-  const variant = await getVariantContent(cookieStore, resolvedConfig);
   const hasRequiredConfig =
     !configError &&
     Number.isFinite(resolvedConfig.basePrice) &&
     resolvedConfig.basePrice > 0 &&
-    !Number.isNaN(variant.price) &&
-    variant.price > 0 &&
     Boolean(resolvedConfig.deliveryWindow.trim());
+
+  const whatsappHref = buildWhatsAppHref(
+    resolvedConfig.whatsappNumber,
+    `Hi RetroKeys, I want to place a custom order for ${SITE.productName} (more than 3 pieces).`,
+  );
 
   if (!hasRequiredConfig) {
     return (
@@ -123,10 +135,8 @@ export default async function CheckoutPage() {
 
       <CheckoutForm
         productName={SITE.productName}
-        offerLabel={SITE.offerLabel}
-        price={variant.price}
-        compareAtPrice={variant.compareAtPrice}
         deliveryWindow={resolvedConfig.deliveryWindow}
+        whatsappHref={whatsappHref}
       />
     </main>
   );

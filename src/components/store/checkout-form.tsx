@@ -12,6 +12,7 @@ import { BD_MOBILE_REGEX } from "@/lib/validators";
 import { ROUTES } from "@/lib/routes";
 import { ASSETS } from "@/lib/assets";
 import { track } from "@/lib/track";
+import { MAX_QTY, getPriceForQty } from "@/lib/pricing";
 
 const DRAFT_KEY = "rk_checkout_draft_v1";
 
@@ -32,10 +33,8 @@ type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
 type Props = {
   productName: string;
-  offerLabel: string;
-  price: number;
-  compareAtPrice: number;
   deliveryWindow: string;
+  whatsappHref: string;
 };
 
 function makeClientToken(): string {
@@ -49,18 +48,26 @@ function formatMoney(amount: number): string {
   return `৳${amount}`;
 }
 
-export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }: Props) {
+const QTY_OPTIONS = [
+  { qty: 1 as const, label: "1 piece", price: 375, note: "Single pack" },
+  { qty: 2 as const, label: "2 pieces", price: 649, note: "Free delivery" },
+  { qty: 3 as const, label: "3 pieces", price: 899, note: "Best value" },
+];
+
+export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Props) {
   const router = useRouter();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [apiDown, setApiDown] = useState(false);
+  const [qty, setQty] = useState<1 | 2 | 3>(1);
   const restoredRef = useRef(false);
+
+  const price = getPriceForQty(qty);
 
   const {
     register,
     handleSubmit,
     control,
-    setValue,
     getValues,
     reset,
     formState: { errors, isSubmitting, touchedFields, submitCount },
@@ -89,7 +96,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
-      const draft = JSON.parse(raw) as Partial<CheckoutFormValues>;
+      const draft = JSON.parse(raw) as Partial<CheckoutFormValues> & { qty?: number };
       const current = getValues();
       reset({
         ...current,
@@ -101,6 +108,9 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
         note: typeof draft.note === "string" ? draft.note : current.note,
         website: "",
       });
+      if (draft.qty === 1 || draft.qty === 2 || draft.qty === 3) {
+        setQty(draft.qty);
+      }
     } catch {
       // ignore draft restore errors
     }
@@ -110,18 +120,13 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
   const watchedValues = useWatch({ control });
   useEffect(() => {
     try {
-      const draft = { ...(watchedValues as CheckoutFormValues) };
-      delete draft.website;
+      const draft = { ...(watchedValues as CheckoutFormValues), qty };
+      delete (draft as { website?: string }).website;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch {
       // ignore
     }
-  }, [watchedValues]);
-
-  // When district changes after restore/mount, keep area but suggestions update automatically.
-  useEffect(() => {
-    // no-op; just ensures dependency is tracked for clarity
-  }, [selectedDistrict, setValue]);
+  }, [watchedValues, qty]);
 
   const phoneTouched = !!touchedFields.phone || submitCount > 0 || phoneValue.trim().length > 0;
   const phoneValid = BD_MOBILE_REGEX.test(phoneValue.trim());
@@ -130,7 +135,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
   const onSubmit = async (values: CheckoutFormValues) => {
     setSubmitError(null);
     setApiDown(false);
-    track("checkout_submit");
+    track("checkout_submit", { qty });
 
     const clientToken = makeClientToken();
     const payload = {
@@ -141,6 +146,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
       area: values.area.trim(),
       address: values.address.trim(),
       note: values.note?.trim() || "",
+      qty,
       client_token: clientToken,
       website: values.website || "",
     };
@@ -193,7 +199,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
         // ignore
       }
 
-      track("order_created", { order_id_present: true });
+      track("order_created", { order_id_present: true, qty });
       toast.success("Order details saved. Continue to payment.");
       router.push(ROUTES.orderPay(orderId));
     } catch {
@@ -241,7 +247,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">
-                  {productName} — 1
+                  {productName} - {qty}
                 </span>
                 <span className="inline-flex items-center gap-0.5 font-label text-label-sm text-navy" data-design-text-token="label-sm">
                   <span>{summaryOpen ? "Hide details" : "Show details"}</span>
@@ -262,8 +268,8 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
           {summaryOpen && (
             <div className="px-md pb-md pt-sm border-t border-outline-variant flex flex-col gap-xs">
               <div className="flex items-center justify-between font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
-                <span>Offer</span>
-                <span className="text-navy font-medium">{offerLabel}</span>
+                <span>Quantity</span>
+                <span className="text-navy font-medium">{qty} {qty === 1 ? "piece" : "pieces"}</span>
               </div>
               <div className="flex items-center justify-between font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">
                 <span>Subtotal</span>
@@ -277,12 +283,44 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
           )}
         </section>
 
+        <section aria-label="Choose quantity" className="flex flex-col gap-sm">
+          <p className="font-label text-label-md text-on-surface" data-design-text-token="label-md">Quantity</p>
+          <div className="grid grid-cols-3 gap-sm">
+            {QTY_OPTIONS.map((option) => {
+              const selected = qty === option.qty;
+              return (
+                <button
+                  key={option.qty}
+                  type="button"
+                  onClick={() => setQty(option.qty)}
+                  className={`rounded-md border p-md text-left transition-colors duration-state-change ${selected ? "border-navy bg-light-blue" : "border-outline-variant bg-surface hover:bg-panel-grey"}`}
+                  aria-pressed={selected}
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-label text-label-md text-navy" data-design-text-token="label-md">{option.label}</span>
+                    <span className="font-title text-title-sm text-on-surface tabular-nums" data-design-text-token="title-sm">{formatMoney(option.price)}</span>
+                    <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">{option.note}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <p className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
+            Need more than {MAX_QTY}?{" "}
+            {whatsappHref ? (
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-4">Order via WhatsApp</a>
+            ) : (
+              <span className="text-navy">Contact us for a custom order</span>
+            )}
+          </p>
+        </section>
+
         <div className="bg-light-blue border border-sky-blue rounded-DEFAULT p-md flex items-start gap-sm">
           <span className="material-symbols-outlined text-[20px] text-navy shrink-0 mt-0.5" aria-hidden="true">
             local_shipping
           </span>
           <p className="font-body text-body-sm text-on-light-blue leading-snug" data-design-text-token="body-sm">
-            Preorder — Estimated delivery {deliveryWindow} after payment is verified. Delivery charge included.
+            Preorder - Estimated delivery {deliveryWindow} after payment is verified. Delivery charge included.
           </p>
         </div>
 
@@ -466,7 +504,7 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
         <div className="mx-auto flex w-full max-w-[430px] items-center justify-between gap-md px-lg py-md md:max-w-3xl lg:max-w-5xl">
           <div className="flex flex-col leading-tight">
             <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
-              Total
+              Total ({qty} {qty === 1 ? "pc" : "pcs"})
             </span>
             <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">
               {formatMoney(price)}
@@ -490,4 +528,3 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
     </>
   );
 }
-

@@ -9,6 +9,7 @@ import { getVariantContent } from "@/lib/variant";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { ASSETS } from "@/lib/assets";
+import { PRICE_BY_QTY } from "@/lib/pricing";
 import { HeroGallery } from "@/components/store/hero-gallery";
 import { UgcCarousel } from "@/components/store/ugc-carousel";
 import { ReviewsCarousel } from "@/components/store/reviews-carousel";
@@ -69,7 +70,7 @@ export default async function HomePage() {
   );
   const showOrdersThisWeek = Boolean(stats && stats.orders_this_week >= 5);
 
-  const whatsappMessage = `Hi RetroKeys, I want to order the ${SITE.productName} (${SITE.offerLabel} - ${formatTk(variant.price)}).`;
+  const whatsappMessage = `Hi RetroKeys, I want to order the ${SITE.productName}. Please share the available options.`;
   const whatsappHref = buildWhatsAppHref(config.whatsappNumber, whatsappMessage);
 
   const marqueeText = config.marqueeText;
@@ -148,27 +149,39 @@ export default async function HomePage() {
           </div>
 
           {/* Bundle Card */}
-          <div
-            role="button"
-            tabIndex={0}
-            data-component-id="card-interactive-2"
-            data-component-type="card"
-            data-component-variant="interactive"
-            className="w-full min-h-[76px] bg-light-blue border-2 border-sky-blue rounded-DEFAULT px-lg py-md flex items-center justify-between cursor-pointer"
-          >
-            <div className="flex items-center gap-md">
-              <span className="w-4 h-4 rounded-full border-2 border-sky-blue flex items-center justify-center shrink-0">
-                <span className="w-2 h-2 rounded-full bg-sky-blue"></span>
-              </span>
-              <div className="flex flex-col">
-                <span className="font-label text-label-lg text-on-light-blue" data-design-text-token="label-lg">{SITE.offerLabel}</span>
-                <span className="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">Regular price {formatTk(variant.compareAtPrice)}</span>
+          <div className="flex flex-col gap-sm" aria-label="Pricing options">
+            <div className="grid grid-cols-1 gap-sm">
+              <div className="w-full rounded-DEFAULT border-2 border-sky-blue bg-light-blue px-lg py-md flex items-center justify-between gap-md">
+                <div className="flex flex-col">
+                  <span className="font-label text-label-lg text-on-light-blue" data-design-text-token="label-lg">1 piece</span>
+                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Standard price</span>
+                </div>
+                <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">{formatTk(PRICE_BY_QTY[1])}</span>
+              </div>
+              <div className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-lg py-md flex items-center justify-between gap-md">
+                <div className="flex flex-col">
+                  <span className="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">2 pieces</span>
+                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery</span>
+                </div>
+                <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">{formatTk(PRICE_BY_QTY[2])}</span>
+              </div>
+              <div className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-lg py-md flex items-center justify-between gap-md">
+                <div className="flex flex-col">
+                  <span className="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">3 pieces</span>
+                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Best value</span>
+                </div>
+                <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">{formatTk(PRICE_BY_QTY[3])}</span>
               </div>
             </div>
-            <div className="flex flex-col items-end tabular-nums">
-              <span className="font-title text-title-md text-navy" data-design-text-token="title-md">{formatTk(variant.price)}</span>
-              <span className="font-body text-caption-xs text-on-surface-secondary line-through" data-design-text-token="caption-xs">{formatTk(variant.compareAtPrice)}</span>
-            </div>
+            <p className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
+              Need more than 3?{" "}
+              {whatsappHref ? (
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-4">Order via WhatsApp</a>
+              ) : (
+                <span className="text-navy">Contact us for a custom order</span>
+              )}
+              .
+            </p>
           </div>
 
           {showBatchAvailability || showOfferDeadline || showOrdersThisWeek ? (
@@ -532,8 +545,8 @@ export default async function HomePage() {
       </footer>
 
       <StickyElements
-        price={variant.price}
-        compareAtPrice={variant.compareAtPrice}
+        price={PRICE_BY_QTY[1]}
+        compareAtPrice={699}
         ctaText={variant.ctaText}
         productName={SITE.productName}
         whatsappNumber={config.whatsappNumber}

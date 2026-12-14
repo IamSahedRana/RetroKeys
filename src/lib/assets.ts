@@ -6,7 +6,7 @@ export type Asset = {
 export const ASSETS = {
   hero01: {
     src: "/images/hero-01.png",
-    alt: "Burgundy and baby-blue Retro Audio recorder keychains - Buy 1 get 1 FREE",
+    alt: "Burgundy and baby-blue Retro Audio recorder keychains",
   } as const satisfies Asset,
   hero02: {
     src: "/images/hero-02.png",
@@ -57,7 +57,7 @@ export const ASSETS = {
     alt: "Compact pocket-sized Retro Audio recorder",
   } as const satisfies Asset,
   ugcThumb1: {
-    src: "/images/hero-01.png",
+    src: "/images/hero-08.png",
     alt: "Customer video 1",
   } as const satisfies Asset,
   ugcThumb2: {
@@ -77,7 +77,7 @@ export const ASSETS = {
     alt: "Retro Audio recorder as a perfect gift idea",
   } as const satisfies Asset,
   productThumb: {
-    src: "/images/hero-01.png",
+    src: "/images/hero-08.png",
     alt: "Retro Audio recorder",
   } as const satisfies Asset,
 } as const;

@@ -4,10 +4,10 @@ import { getConfig } from "@/lib/sheets";
 import type { ConfigRecord } from "@/lib/types";
 
 export const DEFAULT_CONFIG: ConfigRecord = {
-  base_price: "699",
-  compare_at_price: "999",
+  base_price: "375",
+  compare_at_price: "699",
   bkash_number: "",
-  delivery_window: "4–7 days",
+  delivery_window: "4-7 days",
   marquee_text: "",
   promo_marquee: "",
   whatsapp_number: "",

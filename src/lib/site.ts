@@ -1,7 +1,7 @@
 export const SITE = {
   name: "RetroKeys",
   productName: "Retro Audio recorder",
-  offerLabel: "BUY 1 GET 1 FREE",
+  offerLabel: "From 375 Tk",
   supportEmail: "retrokey@outlook.com",
   supportHours: "Monday to Friday ( 9 AM - 6 PM )",
   currency: "BDT",

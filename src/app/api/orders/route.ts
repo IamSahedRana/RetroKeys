@@ -5,6 +5,7 @@ import { createOrder, getOrder, resubmitTrx, submitPayment, submitReview } from 
 import { getVariantContent } from "@/lib/variant";
 import { getOrderAccess, setOrderCookie } from "@/lib/auth";
 import { SheetsError, getFriendlyErrorMessage } from "@/lib/errors";
+import { getPriceForQty, MAX_QTY, normalizeQty } from "@/lib/pricing";
 import {
   bdPhoneSchema,
   isValidOrderId,
@@ -84,8 +85,8 @@ const createRequestSchema = z.object({
   address: z.string().trim().min(8).max(300),
   note: noteSchema,
   client_token: z.string().trim().min(8).max(120),
-  // ignored/optional from browser
-  qty: z.number().int().min(1).max(10).optional(),
+  // qty is accepted from client but price is always recomputed server-side.
+  qty: z.number().int().min(1).max(MAX_QTY).optional(),
   price_charged: z.number().positive().max(100000).optional(),
   variant_id: z.string().max(120).optional(),
   src: z.string().max(120).optional(),
@@ -189,6 +190,9 @@ export async function POST(req: NextRequest) {
         const videoId = req.cookies.get("rk_vid")?.value?.trim().slice(0, 120) || "";
         const sessionId = req.cookies.get("rk_sid")?.value?.trim().slice(0, 120) || "";
 
+        const qty = normalizeQty(data.qty ?? 1);
+        const priceCharged = getPriceForQty(qty);
+
         const result = await createOrder({
           name: data.name,
           phone: data.phone,
@@ -196,8 +200,8 @@ export async function POST(req: NextRequest) {
           area: data.area,
           address: data.address,
           note: data.note || "",
-          qty: 1,
-          price_charged: variant.price,
+          qty,
+          price_charged: priceCharged,
           variant_id: variant.variantId,
           src,
           video_id: videoId,
