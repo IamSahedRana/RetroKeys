@@ -20,8 +20,8 @@ const paymentSchema = z.object({
     .string()
     .trim()
     .transform(normalizeTrxId)
-    .refine((value) => /^[A-Z0-9]{8,12}$/.test(value), {
-      message: "Enter the 8–12 character TrxID from your bKash SMS",
+    .refine((value) => /^[A-Z0-9]{10}$/.test(value), {
+      message: "Enter the 10-character TrxID (A-Z, 0-9) from your bKash SMS",
     }),
   preorder: z.boolean().refine((value) => value, {
     message: "Please confirm the preorder terms to continue",
@@ -177,8 +177,8 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            maxLength={12}
-            placeholder="e.g. 8N7A6B5C4D"
+            maxLength={10}
+            placeholder="e.g. 9N7A6B5C4D"
             aria-invalid={!!errors.trx_id}
             aria-describedby={errors.trx_id ? "trx-error trx-helper" : "trx-helper"}
             className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md uppercase tracking-wider text-on-surface placeholder:normal-case placeholder:tracking-normal placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${
@@ -191,7 +191,7 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
               event.target.value = event.target.value
                 .toUpperCase()
                 .replace(/[^A-Z0-9]/g, "")
-                .slice(0, 12);
+                .slice(0, 10);
               void trxRegistration.onChange(event);
             }}
           />
@@ -201,7 +201,7 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
             </p>
           ) : null}
           <p id="trx-helper" className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
-            8–12 characters, found in your bKash SMS
+            10 characters (A-Z, 0-9), found in your bKash SMS
           </p>
         </div>
 

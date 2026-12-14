@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const BD_MOBILE_REGEX = /^01[3-9]\d{8}$/;
-export const TRX_ID_REGEX = /^[A-Z0-9]{8,12}$/;
+export const TRX_ID_REGEX = /^[A-Z0-9]{10}$/;
 export const ORDER_ID_REGEX = /^RK-\d{4,}$/i;
 
 export function normalizeBdPhone(input: string): string {
@@ -47,10 +47,10 @@ export const bdPhoneSchema = z
 export const trxIdSchema = z
   .string()
   .trim()
-  .max(20, "Enter a valid bKash TrxID (8-12 letters/numbers).")
+  .max(10, "Enter a valid bKash TrxID (10 characters, A-Z and 0-9).")
   .transform(normalizeTrxId)
   .refine((value) => TRX_ID_REGEX.test(value), {
-    message: "Enter a valid bKash TrxID (8-12 letters/numbers).",
+    message: "Enter a valid bKash TrxID (10 characters, A-Z and 0-9).",
   });
 
 export const orderIdSchema = z
