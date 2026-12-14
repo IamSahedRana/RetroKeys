@@ -468,18 +468,20 @@ export function ReviewExperience({ orderId, productName, qty }: Props) {
         ) : null}
 
         <button
-          type="submit"
-          disabled={isSubmitting || isLocked}
-          aria-busy={isSubmitting || isLocked}
-          className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            {isSubmitting || isLocked ? "sync" : "send"}
-          </span>
-          <span data-design-text-token="label-md">
-            {isSubmitting || isLocked ? "Submitting..." : "Submit review"}
-          </span>
-        </button>
+            type="submit"
+            disabled={isSubmitting || isLocked}
+            aria-busy={isSubmitting || isLocked}
+            className="w-full h-[52px] bg-navy hover:bg-navy-hover disabled:opacity-70 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-lg flex items-center justify-center gap-sm transition-all"
+          >
+            {isSubmitting || isLocked ? (
+              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-on-navy/40 border-t-on-navy" aria-hidden="true" />
+            ) : (
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+            )}
+            <span data-design-text-token="label-lg">
+              {isSubmitting || isLocked ? "Sending..." : "Submit review"}
+            </span>
+          </button>
       </form>
 
       <Link

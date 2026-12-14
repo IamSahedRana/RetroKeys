@@ -239,11 +239,16 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
             type="submit"
             form="payment-form"
             disabled={isSubmitting}
-            className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+            className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-70 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-sm transition-all duration-state-change"
           >
-            <span data-design-text-token="label-md">
-              {isSubmitting ? "Submitting..." : "Submit payment & place order"}
-            </span>
+            {isSubmitting ? (
+              <>
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-on-navy/40 border-t-on-navy" aria-hidden="true" />
+                <span data-design-text-token="label-md">Confirming...</span>
+              </>
+            ) : (
+              <span data-design-text-token="label-md">Submit payment &amp; place order</span>
+            )}
           </button>
         </div>
       </div>

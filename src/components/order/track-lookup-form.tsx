@@ -221,16 +221,18 @@ export function TrackLookupForm({ prefilledOrderId = "", initialMessage }: Props
       ) : null}
 
       <button
-        type="submit"
-        disabled={isSubmitting}
-        aria-busy={isSubmitting}
-        className="w-full h-[48px] mt-xs bg-surface hover:bg-panel-grey disabled:opacity-60 disabled:cursor-not-allowed text-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
-      >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          {isSubmitting ? "sync" : "search"}
-        </span>
-        <span data-design-text-token="label-md">{isSubmitting ? "Checking..." : "Track"}</span>
-      </button>
+              type="submit"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className="h-12 bg-navy hover:bg-navy-hover disabled:opacity-70 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-sm transition-all duration-state-change ease-state-change"
+            >
+              {isSubmitting ? (
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-on-navy/40 border-t-on-navy" aria-hidden="true" />
+              ) : (
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+              )}
+              <span data-design-text-token="label-md">{isSubmitting ? "Checking..." : "Track"}</span>
+            </button>
     </form>
   );
 }
