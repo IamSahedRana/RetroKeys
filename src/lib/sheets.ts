@@ -26,6 +26,17 @@ const REQUEST_TIMEOUT_MS = 8000;
 
 const READ_ACTIONS = new Set(["getConfig", "getExperiments", "getReviews", "getOrder"]);
 
+type CacheKey = "config" | "experiments" | "reviews";
+const lastGood: Partial<Record<CacheKey, unknown>> = {};
+
+function getLastGood<T>(key: CacheKey): T | null {
+  return (lastGood[key] as T | undefined) ?? null;
+}
+
+function setLastGood<T>(key: CacheKey, value: T): void {
+  lastGood[key] = value;
+}
+
 const successEnvelopeSchema = z.object({
   ok: z.literal(true),
   data: z.unknown(),
@@ -135,27 +146,54 @@ async function callSheets<T>(
 }
 
 async function fetchConfig(): Promise<ConfigRecord> {
-  return callSheets("getConfig", {}, configRecordSchema);
+  try {
+    const data = await callSheets("getConfig", {}, configRecordSchema);
+    setLastGood("config", data);
+    return data;
+  } catch (error) {
+    const cached = getLastGood<ConfigRecord>("config");
+    if (cached) return cached;
+    throw error;
+  }
 }
 
 async function fetchExperiments(): Promise<Experiment[]> {
-  return callSheets("getExperiments", {}, experimentsSchema);
+  try {
+    const data = await callSheets("getExperiments", {}, experimentsSchema);
+    setLastGood("experiments", data);
+    return data;
+  } catch (error) {
+    const cached = getLastGood<Experiment[]>("experiments");
+    if (cached) return cached;
+    throw error;
+  }
 }
 
 async function fetchReviews(): Promise<ReviewsResponse> {
-  return callSheets("getReviews", {}, reviewsResponseSchema);
+  try {
+    const data = await callSheets("getReviews", {}, reviewsResponseSchema);
+    setLastGood("reviews", data);
+    return data;
+  } catch (error) {
+    const cached = getLastGood<ReviewsResponse>("reviews");
+    if (cached) return cached;
+    throw error;
+  }
 }
 
 export const getConfig = unstable_cache(fetchConfig, ["sheets-getConfig"], {
   revalidate: 60,
+  tags: ["sheets", "config"],
 });
 
 export const getExperiments = unstable_cache(fetchExperiments, ["sheets-getExperiments"], {
   revalidate: 60,
+  tags: ["sheets", "experiments"],
 });
 
 export const getReviews = unstable_cache(fetchReviews, ["sheets-getReviews"], {
   revalidate: 60,
+  tags: ["sheets", "reviews"],
 });
 
 export async function getOrder(input: { order_id: string; phone: string }): Promise<GetOrderResponse> {
