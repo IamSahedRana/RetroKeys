@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { connection } from "next/server";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { getStoreConfig } from "@/lib/config";
 import { getReviews } from "@/lib/sheets";
@@ -17,8 +17,8 @@ import { DarkFaqAccordion, InfoAccordion, PlusFaqAccordion } from "@/components/
 import { PurchaseOptions } from "@/components/store/purchase-options";
 import { TrackOrderForm } from "@/components/store/track-order-form";
 import { TrackOnMount } from "@/components/track/track-on-mount";
-
-// Data revalidation is handled by cached Sheets reads (revalidate: 60).
+import { ProductDetailSkeleton } from "@/components/store/skeletons";
+import { HomeDataCache } from "@/components/store/home-data-cache";
 
 export const metadata: Metadata = {
   title: "Retro Audio recorder - RetroKeys",
@@ -39,8 +39,7 @@ function buildWhatsAppHref(number: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
-export default async function HomePage() {
-  await connection();
+async function HomeDynamic() {
   const cookieStore = await cookies();
   const [config, reviewsData] = await Promise.all([
     getStoreConfig(),
@@ -66,13 +65,12 @@ export default async function HomePage() {
 
   const whatsappMessage = `Hi RetroKeys, I want to order the ${SITE.productName}. Please share the available options.`;
   const whatsappHref = buildWhatsAppHref(config.whatsappNumber, whatsappMessage);
-
   const marqueeText = config.marqueeText;
   const showSecondMarquee = Boolean(config.promoMarquee.trim());
 
   return (
     <>
-      {/* 1. ANNOUNCEMENT MARQUEE */}
+      <HomeDataCache data={{ marqueeText, promoMarquee: config.promoMarquee, deliveryWindow: config.deliveryWindow, stats, avgRating: stats?.avg_rating ?? 0, approvedCount: stats?.approved_count ?? 0, deliveredCount: stats?.delivered_count ?? 0, unitsAvailable: stats?.units_available ?? 0, batchLabel: config.batchLabel, whatsappNumber: config.whatsappNumber }} />
       {marqueeText ? (
         <div className="w-full h-[40px] bg-navy text-on-navy overflow-hidden flex items-center">
           <div className="marquee-track">
@@ -84,131 +82,104 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      {/* 2. HEADER */}
-      <header className="w-full border-b border-outline-variant bg-surface">
-        <div className="mx-auto flex h-[64px] w-full max-w-[1280px] items-center justify-between px-lg md:px-2xl">
-          <a href="#top" className="font-brand text-brand-wordmark text-navy" data-design-text-token="brand-wordmark">{SITE.name}</a>
-          <Link href={ROUTES.track} className="bg-light-blue border border-sky-blue text-navy rounded-full px-md py-xs inline-flex items-center gap-xs hover:bg-sky-blue/20 transition-colors duration-state-change">
-            <span className="material-symbols-outlined text-[18px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
-            <span className="font-label text-label-md text-navy whitespace-nowrap" data-design-text-token="label-md">Track Order</span>
-          </Link>
-        </div>
-      </header>
-
       <main id="top" className="mx-auto flex w-full max-w-[1280px] flex-col pb-[88px]">
         <TrackOnMount event="page_view" meta={{ page: "home" }} scrollDepth />
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-2xl lg:items-start lg:px-2xl lg:pt-xl">
-          {/* 3. HERO GALLERY */}
           <div className="lg:sticky lg:top-md">
             <HeroGallery />
           </div>
 
-          {/* 4. PRODUCT INFO */}
           <section id="product-info" className="px-lg pt-lg lg:px-0 lg:pt-0 lg:max-w-[560px] flex flex-col gap-md">
-          {/* Rating */}
-          {showRatingLine && stats ? (
-            <div className="flex items-center gap-xs">
-              <StarDisplay rating={stats.avg_rating} />
-              <span className="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">
-                {stats.avg_rating.toFixed(1)} - {stats.approved_count} Reviews
-              </span>
+            {showRatingLine && stats ? (
+              <div className="flex items-center gap-xs">
+                <StarDisplay rating={stats.avg_rating} />
+                <span className="font-label text-label-md text-on-surface-secondary" data-design-text-token="label-md">
+                  {stats.avg_rating.toFixed(1)} - {stats.approved_count} Reviews
+                </span>
+              </div>
+            ) : null}
+
+            <h1 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">{variant.headline}</h1>
+
+            <ul className="flex flex-col gap-sm">
+              <li className="flex items-center gap-sm">
+                <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
+                <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Instant Voice Memos Anytime</span>
+              </li>
+              <li className="flex items-center gap-sm">
+                <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
+                <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Nostalgic retro design</span>
+              </li>
+              <li className="flex items-center gap-sm">
+                <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
+                <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Perfect Gift for Any Occasion</span>
+              </li>
+            </ul>
+
+            <div className="flex items-center gap-sm pt-xs">
+              <div className="flex-1 h-[1.5px] bg-sky-blue"></div>
+              <span className="font-label text-label-sm text-on-surface uppercase" data-design-text-token="label-sm">BUNDLE &amp; SAVE</span>
+              <div className="flex-1 h-[1.5px] bg-sky-blue"></div>
             </div>
-          ) : null}
 
-          {/* H1 */}
-          <h1 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">{variant.headline}</h1>
+            <PurchaseOptions
+              ctaText={variant.ctaText}
+              productName={SITE.productName}
+              whatsappNumber={config.whatsappNumber}
+              whatsappHref={whatsappHref}
+            />
 
-          {/* 3 checklist rows */}
-          <ul className="flex flex-col gap-sm">
-            <li className="flex items-center gap-sm">
-              <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
-              <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Instant Voice Memos Anytime</span>
-            </li>
-            <li className="flex items-center gap-sm">
-              <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
-              <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Nostalgic retro design</span>
-            </li>
-            <li className="flex items-center gap-sm">
-              <span className="material-symbols-outlined text-[15px] text-navy" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
-              <span className="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Perfect Gift for Any Occasion</span>
-            </li>
-          </ul>
-
-          {/* Divider heading: BUNDLE & SAVE */}
-          <div className="flex items-center gap-sm pt-xs">
-            <div className="flex-1 h-[1.5px] bg-sky-blue"></div>
-            <span className="font-label text-label-sm text-on-surface uppercase" data-design-text-token="label-sm">BUNDLE &amp; SAVE</span>
-            <div className="flex-1 h-[1.5px] bg-sky-blue"></div>
-          </div>
-
-          {/* Bundle Card */}
-          <PurchaseOptions
-            ctaText={variant.ctaText}
-            productName={SITE.productName}
-            whatsappNumber={config.whatsappNumber}
-            whatsappHref={whatsappHref}
-          />
-
-          {showBatchAvailability || showOfferDeadline || showOrdersThisWeek ? (
-            <div className="flex flex-wrap gap-xs">
-              {showBatchAvailability && stats ? (
-                <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">inventory_2</span>
-                  <span>{config.batchLabel} ? {stats.units_available} left</span>
-                </span>
-              ) : null}
-              {showOrdersThisWeek && stats ? (
-                <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
-                  <span>{stats.orders_this_week} orders this week</span>
-                </span>
-              ) : null}
-              {showOfferDeadline && offerDeadlineDate ? (
-                <span className="inline-flex items-center gap-xs rounded-full bg-amber-tint border border-amber/20 px-md py-xs font-label text-label-sm text-on-surface">
-                  <span className="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">schedule</span>
-                  <span>
-                    Offer ends{" "}
-                    {offerDeadlineDate.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+            {showBatchAvailability || showOfferDeadline || showOrdersThisWeek ? (
+              <div className="flex flex-wrap gap-xs">
+                {showBatchAvailability && stats ? (
+                  <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">inventory_2</span>
+                    <span>{config.batchLabel} ? {stats.units_available} left</span>
                   </span>
-                </span>
-              ) : null}
+                ) : null}
+                {showOrdersThisWeek && stats ? (
+                  <span className="inline-flex items-center gap-xs rounded-full bg-panel-grey border border-outline-variant px-md py-xs font-label text-label-sm text-navy">
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
+                    <span>{stats.orders_this_week} orders this week</span>
+                  </span>
+                ) : null}
+                {showOfferDeadline && offerDeadlineDate ? (
+                  <span className="inline-flex items-center gap-xs rounded-full bg-amber-tint border border-amber/20 px-md py-xs font-label text-label-sm text-on-surface">
+                    <span className="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">schedule</span>
+                    <span>
+                      Offer ends{" "}
+                      {offerDeadlineDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="w-full py-xs flex items-center justify-center gap-xs text-on-surface-secondary">
+              <span className="material-symbols-outlined text-[16px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
+              <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery - No extra shipping charge</span>
             </div>
-          ) : null}
 
-          {/* Animated Free Delivery Micro-Trust Line */}
-          <div className="w-full py-xs flex items-center justify-center gap-xs text-on-surface-secondary">
-            <span className="material-symbols-outlined text-[16px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
-            <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Free delivery - No extra shipping charge</span>
-          </div>
+            <hr className="border-outline-variant my-xs" />
 
-          {/* Thin grey divider */}
-          <hr className="border-outline-variant my-xs" />
-
-          {/* Social-proof pill */}
-          {showDeliveredPill && stats ? (
-            <div className="flex justify-center">
-              <div className="bg-light-blue rounded-full px-xl py-sm inline-flex items-center gap-md">
-                <div className="flex flex-col leading-tight">
-                  <span className="font-title text-title-sm text-on-light-blue tabular-nums" data-design-text-token="title-sm">
-                    {stats.delivered_count} {stats.delivered_count === 1 ? "order" : "orders"}
-                  </span>
-                  <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Delivered</span>
+            {showDeliveredPill && stats ? (
+              <div className="flex justify-center">
+                <div className="bg-light-blue rounded-full px-xl py-sm inline-flex items-center gap-md">
+                  <div className="flex flex-col leading-tight">
+                    <span className="font-title text-title-sm text-on-light-blue tabular-nums" data-design-text-token="title-sm">
+                      {stats.delivered_count} {stats.delivered_count === 1 ? "order" : "orders"}
+                    </span>
+                    <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">Delivered</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : null}
-        </section>
+            ) : null}
+          </section>
         </div>
 
-        {/* 5. UGC VIDEO CAROUSEL */}
         <UgcCarousel />
 
-        {/* 6. SECOND MARQUEE */}
         {showSecondMarquee ? (
           <div className="mt-section w-full h-[48px] bg-navy text-on-navy overflow-hidden flex items-center">
             <div className="marquee-track">
@@ -220,7 +191,6 @@ export default async function HomePage() {
           </div>
         ) : null}
 
-        {/* 7. INFO ACCORDION PANEL */}
         <section aria-label="Product details" className="mt-section mx-lg bg-panel-grey rounded-lg p-md flex flex-col">
           <InfoAccordion
             items={[
@@ -230,13 +200,11 @@ export default async function HomePage() {
                 content: (
                   <>
                     <p data-design-text-token="body-sm">Inside the package you will receive :</p>
-                    <ul className="list-disc pl-lg">
-                      <li>1 × Retro music recorder</li>
-                    </ul>
+                    <ul className="list-disc pl-lg"><li>1 A- Retro music recorder</li></ul>
                     <p data-design-text-token="body-sm">and as a special bonus:</p>
                     <ul className="list-disc pl-lg">
-                      <li>1 Free Keychain attached 🎁</li>
-                      <li>1 Free surprise gift ( on order above Tk 1999 ) 🎁</li>
+                      <li>1 Free Keychain attached dYZ?</li>
+                      <li>1 Free surprise gift ( on order above Tk 1999 ) dYZ?</li>
                     </ul>
                   </>
                 ),
@@ -271,28 +239,22 @@ export default async function HomePage() {
           />
         </section>
 
-        {/* 8. FEATURE BLOCKS (a, b, c) */}
-        <section aria-label="How it works" className="mt-section px-lg md:px-2xl md:px-2xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-section">
-          {/* a) How to record audio ? */}
-          <div className="flex flex-col gap-md">
+        <section aria-label="How it works" className="mt-section px-lg md:px-2xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-section">
+          <div className="flex flex-col gap-md reveal-in">
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">How to record audio ?</h2>
             <p className="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Simply press and hold the record button and speak your message (up to 15 seconds), then release to stop.</p>
             <div className="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
               <Image src={ASSETS.howRecord.src} alt={ASSETS.howRecord.alt} width={350} height={280} className="w-full h-[280px] object-contain" loading="lazy" />
             </div>
           </div>
-
-          {/* b) How to play audio ? */}
-          <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md reveal-in" style={{ animationDelay: "40ms" }}>
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">How to play audio ?</h2>
             <p className="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Press the play button once to instantly replay your recorded audio.</p>
             <div className="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
               <Image src={ASSETS.howPlay.src} alt={ASSETS.howPlay.alt} width={350} height={280} className="w-full h-[280px] object-contain" loading="lazy" />
             </div>
           </div>
-
-          {/* c) Compact & Pocket Sized (image first) */}
-          <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md reveal-in" style={{ animationDelay: "80ms" }}>
             <div className="relative w-full rounded-md overflow-hidden bg-surface border border-outline-variant">
               <Image src={ASSETS.compact.src} alt={ASSETS.compact.alt} width={350} height={300} className="w-full h-[300px] object-contain" loading="lazy" />
             </div>
@@ -301,74 +263,51 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 9. CUSTOMER FEEDBACK */}
-        {showReviews ? <ReviewsCarousel reviews={reviews} /> : null}
+        {showReviews ? <div className="reveal-in"><ReviewsCarousel reviews={reviews} /></div> : null}
 
-        {/* 10. DARK FAQ BAND */}
         <section aria-label="Quick FAQ" className="mt-section relative w-full">
           <svg viewBox="0 0 390 36" className="w-full block -mb-px" preserveAspectRatio="none">
             <path d="M0,12 C95,32 280,0 390,18 L390,36 L0,36 Z" fill="#9CA3AF" fillOpacity="0.35"></path>
             <path d="M0,20 C110,2 260,34 390,14 L390,36 L0,36 Z" fill="#1F2937"></path>
           </svg>
-
           <div className="bg-navy text-on-navy px-lg py-lg">
             <DarkFaqAccordion
               items={[
-                {
-                  question: "Does it come with a battery?",
-                  answer: "Yes, it comes with a built-in battery, so you can use it directly after removing the white strap.",
-                },
-                {
-                  question: "How long can I record audio?",
-                  answer: "You can record up to 10–15 seconds of audio at a time — perfect for short messages, reminders, or fun voice notes.",
-                },
-                {
-                  question: "Can I re-record multiple times?",
-                  answer: "Yes! You can record unlimited times, but your new recording will replace the previous one.",
-                },
+                { question: "Does it come with a battery?", answer: "Yes, it comes with a built-in battery, so you can use it directly after removing the white strap." },
+                { question: "How long can I record audio?", answer: "You can record up to 10-15 seconds of audio at a time - perfect for short messages, reminders, or fun voice notes." },
+                { question: "Can I re-record multiple times?", answer: "Yes! You can record unlimited times, but your new recording will replace the previous one." },
               ]}
             />
           </div>
-
           <svg viewBox="0 0 390 36" className="w-full block -mt-px" preserveAspectRatio="none">
             <path d="M0,24 C100,4 280,34 390,16 L390,0 L0,0 Z" fill="#9CA3AF" fillOpacity="0.35"></path>
             <path d="M0,16 C120,34 270,2 390,22 L390,0 L0,0 Z" fill="#1F2937"></path>
           </svg>
         </section>
 
-        {/* 11. FEATURE BLOCKS continued (d, e) */}
         <section aria-label="Design and gifting" className="mt-section px-lg md:px-2xl grid grid-cols-1 md:grid-cols-2 gap-section">
-          <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md reveal-in">
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Minimal, retro design</h2>
             <p className="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Styled after the iconic classic cassette player, this charming little keychain brings a wave of nostalgia with its clean, minimalist look. The soft baby blue finish, retro typography, and vintage cassette detailing make it a timeless accessory that stands out from the crowd</p>
             <Image src={ASSETS.design.src} alt={ASSETS.design.alt} width={350} height={260} className="w-full h-[260px] object-cover rounded-md" loading="lazy" />
           </div>
-
-          <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md reveal-in" style={{ animationDelay: "40ms" }}>
             <Image src={ASSETS.gift.src} alt={ASSETS.gift.alt} width={350} height={260} className="w-full h-[260px] object-cover rounded-md" loading="lazy" />
             <h2 className="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Perfect Gift Idea</h2>
             <p className="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Whether it&apos;s for a music lover, a nostalgia enthusiast, or just someone who loves unique accessories, this retro mini recorder makes for a thoughtful and fun gift for any occasion.</p>
           </div>
         </section>
 
-        {/* 12. COMPARISON TABLE */}
         <section aria-label="Comparison" className="mt-section px-lg md:px-2xl flex justify-center">
           <div className="w-full max-w-[720px] grid grid-cols-[1.35fr_0.95fr_0.7fr] items-stretch gap-sm">
             <div className="flex flex-col">
               <div className="h-[64px]"></div>
               <div className="bg-surface rounded-md shadow-soft flex-1 grid grid-rows-3 divide-y divide-outline-variant px-sm">
-                <div className="flex items-center justify-center text-center py-md">
-                  <span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Authentic product guarantee</span>
-                </div>
-                <div className="flex items-center justify-center text-center py-md">
-                  <span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Fast delivery &amp; easy shipping</span>
-                </div>
-                <div className="flex items-center justify-center text-center py-md">
-                  <span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Quick customer support</span>
-                </div>
+                <div className="flex items-center justify-center text-center py-md"><span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Authentic product guarantee</span></div>
+                <div className="flex items-center justify-center text-center py-md"><span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Fast delivery &amp; easy shipping</span></div>
+                <div className="flex items-center justify-center text-center py-md"><span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Quick customer support</span></div>
               </div>
             </div>
-
             <div className="bg-navy text-on-navy rounded-full py-lg px-sm flex flex-col">
               <div className="h-[48px] flex flex-col items-center justify-center leading-none mb-xs">
                 <span className="font-brand text-[16px] font-bold">Retro</span>
@@ -384,15 +323,12 @@ export default async function HomePage() {
                 ))}
               </div>
             </div>
-
             <div className="flex flex-col">
-              <div className="h-[64px] flex items-center justify-center">
-                <span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Others</span>
-              </div>
+              <div className="h-[64px] flex items-center justify-center"><span className="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Others</span></div>
               <div className="flex-1 grid grid-rows-3">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="flex items-center justify-center">
-                    <span className="font-headline text-title-md text-on-surface" aria-label="No">✕</span>
+                    <span className="font-headline text-title-md text-on-surface" aria-label="No">?</span>
                   </div>
                 ))}
               </div>
@@ -400,40 +336,24 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 13. FAQ CARD */}
         <section id="faq-card" aria-label="Get the Details Before You buy" className="mt-section mx-lg bg-panel-grey rounded-lg p-xl flex flex-col gap-lg">
           <h2 className="font-headline text-headline-md text-on-panel-grey text-center text-balance" data-design-text-token="headline-md">Get the Details Before You buy</h2>
           <PlusFaqAccordion
             items={[
-              {
-                question: "Is the sound quality actually good?",
-                answer: "For such a small device, the audio is surprisingly clear, especially when you speak close to the mic.",
-              },
-              {
-                question: "Is it complicated to use?",
-                answer: "No learning curve. Within 10 seconds you'll figure it out— super simple controls.",
-              },
-              {
-                question: "Is it worth buying over a normal keychain?",
-                answer: "Normal keychains = boring / This = functional + emotional + aesthetic / So yes, it's not just holding keys, it's creating an experience.",
-              },
-              {
-                question: "Why are people buying this right now?",
-                answer: "Because it hits 3 things together: Nostalgia, Functional gadget, Aesthetic trend",
-              },
+              { question: "Is the sound quality actually good?", answer: "For such a small device, the audio is surprisingly clear, especially when you speak close to the mic." },
+              { question: "Is it complicated to use?", answer: "No learning curve. Within 10 seconds you'll figure it out - super simple controls." },
+              { question: "Is it worth buying over a normal keychain?", answer: "Normal keychains = boring / This = functional + emotional + aesthetic / So yes, it's not just holding keys, it's creating an experience." },
+              { question: "Why are people buying this right now?", answer: "Because it hits 3 things together: Nostalgia, Functional gadget, Aesthetic trend" },
             ]}
           />
         </section>
-
       </main>
 
-      {/* 15. FOOTER */}
       <footer className="mt-section relative w-full">
         <svg viewBox="0 0 390 36" className="w-full block -mb-px" preserveAspectRatio="none">
           <path d="M0,12 C95,32 280,0 390,18 L390,36 L0,36 Z" fill="#9CA3AF" fillOpacity="0.35"></path>
           <path d="M0,20 C110,2 260,34 390,14 L390,36 L0,36 Z" fill="#1F2937"></path>
         </svg>
-
         <div className="bg-navy text-on-navy px-lg pt-lg pb-[104px] flex flex-col gap-lg">
           <div className="flex flex-col gap-sm">
             <h2 className="font-headline text-headline-md text-on-navy" data-design-text-token="headline-md">Quick links</h2>
@@ -445,29 +365,18 @@ export default async function HomePage() {
               <Link href={ROUTES.policy("contact-information")} className="font-body text-body-sm text-on-navy/90 underline-offset-4 hover:underline" data-design-text-token="body-sm">Contact information</Link>
             </nav>
           </div>
-
           <div className="flex flex-col gap-xs">
             <a href={`mailto:${SITE.supportEmail}`} className="font-title text-title-sm text-on-navy underline-offset-4 hover:underline" data-design-text-token="title-sm">{SITE.supportEmail}</a>
             <p className="font-body text-body-sm text-on-navy/90" data-design-text-token="body-sm">{SITE.supportHours}</p>
           </div>
-
           <div id="order-tracking" className="flex flex-col gap-md">
             <h2 className="font-headline text-headline-md text-on-navy" data-design-text-token="headline-md">Order tracking ID</h2>
             <p className="font-body text-body-sm text-on-navy/90 text-balance" data-design-text-token="body-sm">Enter your order tracking ID to check your live delivery status.</p>
             <TrackOrderForm />
           </div>
-
-          <p className="font-body text-caption-xs text-on-navy/80 text-center pt-md leading-relaxed" data-design-text-token="caption-xs">
-            © 2026, {SITE.name}
-          </p>
-
+          <p className="font-body text-caption-xs text-on-navy/80 text-center pt-md leading-relaxed" data-design-text-token="caption-xs">? 2026, {SITE.name}</p>
           <div className="flex justify-center pt-xs">
-            <a
-              href="https://iamsahed.asf.run/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="animate-credit-shimmer inline-flex items-center gap-xs px-md py-xs rounded-full border border-on-navy/20 text-on-navy hover:border-sky-blue transition-colors duration-state-change"
-            >
+            <a href="https://iamsahed.asf.run/" target="_blank" rel="noopener noreferrer" className="animate-credit-shimmer inline-flex items-center gap-xs px-md py-xs rounded-full border border-on-navy/20 text-on-navy hover:border-sky-blue transition-colors duration-state-change">
               <span className="w-2 h-2 rounded-full bg-sky-blue animate-pulse shrink-0" aria-hidden="true"></span>
               <span className="font-body text-caption-xs text-on-navy/80" data-design-text-token="caption-xs">Design &amp; Maintained by:</span>
               <span className="font-label text-label-sm text-sky-blue" data-design-text-token="label-sm">Abdulla Sahed</span>
@@ -475,8 +384,25 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
-
     </>
   );
 }
 
+export default function HomePage() {
+  return (
+    <>
+      <header className="w-full border-b border-outline-variant bg-surface">
+        <div className="mx-auto flex h-[64px] w-full max-w-[1280px] items-center justify-between px-lg md:px-2xl">
+          <a href="#top" className="font-brand text-brand-wordmark text-navy" data-design-text-token="brand-wordmark">{SITE.name}</a>
+          <Link href={ROUTES.track} prefetch className="bg-light-blue border border-sky-blue text-navy rounded-full px-md py-xs inline-flex items-center gap-xs hover:bg-sky-blue/20 transition-colors duration-state-change">
+            <span className="material-symbols-outlined text-[18px] text-navy animate-truck" aria-hidden="true">local_shipping</span>
+            <span className="font-label text-label-md text-navy whitespace-nowrap" data-design-text-token="label-md">Track Order</span>
+          </Link>
+        </div>
+      </header>
+      <Suspense fallback={<ProductDetailSkeleton />}>
+        <HomeDynamic />
+      </Suspense>
+    </>
+  );
+}
