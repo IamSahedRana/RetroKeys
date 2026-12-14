@@ -25,7 +25,14 @@ function buildWhatsAppHref(number: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
-export default async function CheckoutPage() {
+type Props = {
+  searchParams: Promise<{ qty?: string }>;
+};
+
+export default async function CheckoutPage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const qtyParam = sp?.qty;
+  const initialQty = qtyParam === "3" ? 3 : qtyParam === "2" ? 2 : qtyParam === "1" ? 1 : undefined;
   let configError = false;
   let config = null as Awaited<ReturnType<typeof getStoreConfig>> | null;
   try {
@@ -137,6 +144,7 @@ export default async function CheckoutPage() {
         productName={SITE.productName}
         deliveryWindow={resolvedConfig.deliveryWindow}
         whatsappHref={whatsappHref}
+        initialQty={initialQty}
       />
     </main>
   );

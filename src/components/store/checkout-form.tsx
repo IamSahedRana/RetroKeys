@@ -35,6 +35,7 @@ type Props = {
   productName: string;
   deliveryWindow: string;
   whatsappHref: string;
+  initialQty?: 1 | 2 | 3;
 };
 
 function makeClientToken(): string {
@@ -45,21 +46,21 @@ function makeClientToken(): string {
 }
 
 function formatMoney(amount: number): string {
-  return `৳${amount}`;
+  return `${amount} Tk`;
 }
 
 const QTY_OPTIONS = [
-  { qty: 1 as const, label: "1 piece", price: 375, note: "Single pack" },
+  { qty: 1 as const, label: "1 piece", price: 375, note: "Free delivery" },
   { qty: 2 as const, label: "2 pieces", price: 649, note: "Free delivery" },
-  { qty: 3 as const, label: "3 pieces", price: 899, note: "Best value" },
+  { qty: 3 as const, label: "3 pieces", price: 899, note: "Free delivery" },
 ];
 
-export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Props) {
+export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initialQty }: Props) {
   const router = useRouter();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [apiDown, setApiDown] = useState(false);
-  const [qty, setQty] = useState<1 | 2 | 3>(1);
+  const [qty, setQty] = useState<1 | 2 | 3>(initialQty ?? 1);
   const restoredRef = useRef(false);
 
   const price = getPriceForQty(qty);
@@ -70,6 +71,7 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Prop
     control,
     getValues,
     reset,
+    setValue,
     formState: { errors, isSubmitting, touchedFields, submitCount },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -87,7 +89,45 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Prop
 
   const selectedDistrict = useWatch({ control, name: "district" }) || "Dhaka";
   const phoneValue = useWatch({ control, name: "phone" }) || "";
+  const areaValue = useWatch({ control, name: "area" }) || "";
   const areaSuggestions = useMemo(() => getAreaSuggestions(selectedDistrict), [selectedDistrict]);
+  const [areaOpen, setAreaOpen] = useState(false);
+  const areaBoxRef = useRef<HTMLDivElement>(null);
+  const prevDistrictRef = useRef<string>("");
+  const areaReg = register("area");
+
+  const filteredAreas = useMemo(() => {
+    const q = areaValue.trim().toLowerCase();
+    if (!q) return areaSuggestions;
+    return areaSuggestions.filter((a) => a.toLowerCase().includes(q));
+  }, [areaSuggestions, areaValue]);
+
+  useEffect(() => {
+    function onDocMouseDown(e: MouseEvent) {
+      if (!areaBoxRef.current) return;
+      if (!areaBoxRef.current.contains(e.target as Node)) {
+        setAreaOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocMouseDown);
+    return () => document.removeEventListener("mousedown", onDocMouseDown);
+  }, []);
+
+  useEffect(() => {
+    if (!prevDistrictRef.current) {
+      prevDistrictRef.current = selectedDistrict;
+      return;
+    }
+    if (prevDistrictRef.current === selectedDistrict) return;
+    prevDistrictRef.current = selectedDistrict;
+    const nextAreas = getAreaSuggestions(selectedDistrict);
+    const currentArea = getValues("area").trim().toLowerCase();
+    const exists = nextAreas.some((a) => a.toLowerCase() === currentArea);
+    if (currentArea && !exists) {
+      setValue("area", "", { shouldDirty: true, shouldValidate: false });
+    }
+    setAreaOpen(false);
+  }, [selectedDistrict, getValues, setValue]);
 
   // Restore draft
   useEffect(() => {
@@ -108,13 +148,14 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Prop
         note: typeof draft.note === "string" ? draft.note : current.note,
         website: "",
       });
-      if (draft.qty === 1 || draft.qty === 2 || draft.qty === 3) {
+      if (!initialQty && (draft.qty === 1 || draft.qty === 2 || draft.qty === 3)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved draft qty on mount only
         setQty(draft.qty);
       }
     } catch {
       // ignore draft restore errors
     }
-  }, [getValues, reset]);
+  }, [getValues, reset, initialQty]);
 
   // Save draft
   const watchedValues = useWatch({ control });
@@ -432,25 +473,73 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref }: Prop
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-xs">
+          <div className="flex flex-col gap-xs" ref={areaBoxRef}>
             <label htmlFor="area-input" className="font-label text-label-md text-on-surface" data-design-text-token="label-md">
               Area / Thana
             </label>
-            <input
-              id="area-input"
-              type="text"
-              list="area-suggestions"
-              placeholder="Type your area or thana"
-              aria-invalid={!!errors.area}
-              aria-describedby={errors.area ? "area-error" : undefined}
-              className={`w-full h-[48px] px-lg bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${errors.area ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
-              {...register("area")}
-            />
-            <datalist id="area-suggestions">
-              {areaSuggestions.map((a) => (
-                <option key={a} value={a} />
-              ))}
-            </datalist>
+            <div className="relative">
+              <input
+                id="area-input"
+                type="text"
+                placeholder="Search or select your area / thana"
+                aria-invalid={!!errors.area}
+                aria-describedby={errors.area ? "area-error" : undefined}
+                autoComplete="off"
+                className={`w-full h-[48px] px-lg pr-10 bg-surface border rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-secondary/70 focus:outline-none focus:ring-1 ${errors.area ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-outline focus:border-navy focus:ring-navy"}`}
+                {...areaReg}
+                onFocus={() => setAreaOpen(true)}
+                onChange={(e) => {
+                  areaReg.onChange(e);
+                  setAreaOpen(true);
+                }}
+                onBlur={(e) => {
+                  areaReg.onBlur(e);
+                  // delay close so option click can register
+                  setTimeout(() => setAreaOpen(false), 120);
+                }}
+              />
+              <button
+                type="button"
+                aria-label={areaOpen ? "Close area list" : "Open area list"}
+                onClick={() => setAreaOpen((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-secondary hover:bg-panel-grey"
+              >
+                <span className={`material-symbols-outlined text-[20px] transition-transform ${areaOpen ? "rotate-180" : ""}`} aria-hidden="true">expand_more</span>
+              </button>
+
+              {areaOpen ? (
+                <div className="absolute z-20 mt-1 w-full rounded-md border border-outline-variant bg-surface shadow-soft max-h-56 overflow-y-auto">
+                  {filteredAreas.length > 0 ? (
+                    <ul role="listbox" aria-label="Area or thana suggestions" className="py-1">
+                      {filteredAreas.map((a) => {
+                        const selected = a.toLowerCase() === areaValue.trim().toLowerCase();
+                        return (
+                          <li key={a}>
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setValue("area", a, { shouldDirty: true, shouldValidate: true });
+                                setAreaOpen(false);
+                              }}
+                              className={`w-full px-lg py-sm text-left font-body text-body-sm transition-colors ${selected ? "bg-light-blue text-navy" : "text-on-surface hover:bg-panel-grey"}`}
+                            >
+                              {a}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <div className="px-lg py-md font-body text-body-sm text-on-surface-secondary">
+                      No match. You can keep typing your area/thana name.
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
             {errors.area ? (
               <p id="area-error" className="font-body text-caption-xs text-red-600" data-design-text-token="caption-xs">
                 {errors.area.message}
