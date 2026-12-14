@@ -129,10 +129,19 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initia
     setAreaOpen(false);
   }, [selectedDistrict, getValues, setValue]);
 
-  // Restore draft
+  // Restore draft / URL qty
   useEffect(() => {
     if (restoredRef.current) return;
     restoredRef.current = true;
+
+    // URL qty takes priority (user selected from homepage)
+    const urlQty = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("qty") : null;
+    const hasUrlQty = urlQty === "1" || urlQty === "2" || urlQty === "3";
+    if (!initialQty && hasUrlQty) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- apply URL-selected qty on mount only
+      setQty(urlQty === "1" ? 1 : urlQty === "2" ? 2 : 3);
+    }
+
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
@@ -148,8 +157,7 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initia
         note: typeof draft.note === "string" ? draft.note : current.note,
         website: "",
       });
-      if (!initialQty && (draft.qty === 1 || draft.qty === 2 || draft.qty === 3)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved draft qty on mount only
+      if (!initialQty && !hasUrlQty && (draft.qty === 1 || draft.qty === 2 || draft.qty === 3)) {
         setQty(draft.qty);
       }
     } catch {
@@ -603,14 +611,19 @@ export function CheckoutForm({ productName, deliveryWindow, whatsappHref, initia
             type="submit"
             form="checkout-form"
             disabled={isSubmitting}
-            className="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+            className="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-70 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-sm transition-all duration-state-change"
           >
-            <span data-design-text-token="label-md">{isSubmitting ? "Placing order..." : "Continue to payment"}</span>
-            {!isSubmitting ? (
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                arrow_forward
-              </span>
-            ) : null}
+            {isSubmitting ? (
+              <>
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-on-navy/40 border-t-on-navy" aria-hidden="true" />
+                <span data-design-text-token="label-md">Processing...</span>
+              </>
+            ) : (
+              <>
+                <span data-design-text-token="label-md">Continue to payment</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </>
+            )}
           </button>
         </div>
       </div>
