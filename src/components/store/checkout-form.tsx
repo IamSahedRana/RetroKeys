@@ -462,28 +462,30 @@ export function CheckoutForm({ productName, offerLabel, price, deliveryWindow }:
         </form>
       </div>
 
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant shadow-sticky px-lg py-md flex items-center justify-between gap-md z-30">
-        <div className="flex flex-col leading-tight">
-          <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
-            Total
-          </span>
-          <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">
-            {formatMoney(price)}
-          </span>
-        </div>
-        <button
-          type="submit"
-          form="checkout-form"
-          disabled={isSubmitting}
-          className="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
-        >
-          <span data-design-text-token="label-md">{isSubmitting ? "Placing order..." : "Continue to payment"}</span>
-          {!isSubmitting ? (
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              arrow_forward
+      <div className="fixed bottom-0 left-0 right-0 z-30 w-full border-t border-outline-variant bg-surface/95 shadow-sticky backdrop-blur">
+        <div className="mx-auto flex w-full max-w-[430px] items-center justify-between gap-md px-lg py-md md:max-w-3xl lg:max-w-5xl">
+          <div className="flex flex-col leading-tight">
+            <span className="font-body text-caption-xs text-on-surface-secondary" data-design-text-token="caption-xs">
+              Total
             </span>
-          ) : null}
-        </button>
+            <span className="font-title text-title-md text-navy tabular-nums" data-design-text-token="title-md">
+              {formatMoney(price)}
+            </span>
+          </div>
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={isSubmitting}
+            className="flex-1 max-w-[220px] h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-md">{isSubmitting ? "Placing order..." : "Continue to payment"}</span>
+            {!isSubmitting ? (
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                arrow_forward
+              </span>
+            ) : null}
+          </button>
+        </div>
       </div>
     </>
   );

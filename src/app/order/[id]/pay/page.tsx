@@ -38,7 +38,7 @@ function FriendlyMessage({
   orderId?: string;
 }) {
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
       <div className="px-lg py-2xl flex flex-col gap-xl flex-1 items-center justify-center text-center">
         <div className="w-20 h-20 rounded-full bg-panel-grey border border-outline-variant flex items-center justify-center">
           <span className="material-symbols-outlined text-[38px] text-navy" aria-hidden="true">
@@ -143,7 +143,7 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
 
   if (!config.bkashNumber) {
     return (
-      <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+      <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
         <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex items-center justify-between">
           <Link
             href={ROUTES.home}
@@ -220,7 +220,7 @@ export default async function OrderPayPage({ params }: { params: Promise<{ id: s
   }
 
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col pb-[96px]">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col pb-[96px]">
       <PaymentPageTracker orderId={orderId} />
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
         <div className="flex items-center justify-between">

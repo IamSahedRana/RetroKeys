@@ -35,7 +35,7 @@ export default async function PolicyPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-surface px-xl py-2xl text-on-surface">
-      <div className="mx-auto flex w-full max-w-[390px] flex-col gap-2xl">
+      <div className="mx-auto flex w-full max-w-[430px] flex-col gap-2xl md:max-w-3xl lg:max-w-5xl">
         <header className="flex flex-col gap-md">
           <Link
             href={ROUTES.home}

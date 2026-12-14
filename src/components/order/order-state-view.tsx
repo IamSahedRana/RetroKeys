@@ -279,7 +279,7 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
     const canResubmit = due > 0 && Boolean(config.bkashNumber);
 
     return (
-      <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+      <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
         <StatusHeader orderId={orderId} />
         <div className="px-lg py-2xl flex flex-col gap-xl flex-1">
           <section aria-label="Amount mismatch issue" className="flex flex-col items-center text-center gap-md pt-sm">
@@ -371,7 +371,7 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
   if (view === "not_found") {
     const deadline = formatDeadline(data.payment.pay_deadline);
     return (
-      <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+      <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
         <StatusHeader orderId={orderId} />
         <div className="px-lg py-2xl flex flex-col gap-xl flex-1">
           <section aria-label="Payment verification issue" className="flex flex-col items-center text-center gap-md pt-sm">
@@ -417,7 +417,7 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
   if (view === "cancelled" || view === "refunded") {
     const refunded = view === "refunded";
     return (
-      <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+      <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
         <StatusHeader orderId={orderId} />
         <div className="px-lg py-2xl flex flex-col gap-xl flex-1">
           <section aria-label={refunded ? "Refund complete" : "Order cancelled"} className="flex flex-col items-center text-center gap-md pt-sm">
@@ -454,7 +454,7 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
 
   if (view === "verifying") {
     return (
-      <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col px-lg py-2xl gap-lg">
+      <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col px-lg py-2xl gap-lg">
         <header className="flex flex-col items-center text-center gap-md pt-sm">
           <ConfettiCheck tone="success" />
           <div className="flex flex-col gap-xs">
@@ -524,7 +524,7 @@ export function OrderStateView({ data, config, phone = "" }: Props) {
       : `Thank you, ${firstName(data.order.name)}. Your ${SITE.productName} is reserved.`;
 
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col px-lg py-2xl gap-lg">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col px-lg py-2xl gap-lg">
       <header className="flex flex-col items-center text-center gap-md pt-sm">
         <ConfettiCheck tone="success" />
         <div className="flex flex-col gap-xs">

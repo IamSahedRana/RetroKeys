@@ -20,7 +20,7 @@ export default function GlobalError({
     <html lang="en">
       <body>
         <main className="min-h-screen bg-white px-5 py-10 text-[#111827]">
-          <div className="mx-auto flex min-h-[60vh] w-full max-w-[390px] flex-col items-start justify-center gap-4">
+          <div className="mx-auto flex min-h-[60vh] w-full max-w-[430px] flex-col items-start justify-center gap-4 md:max-w-3xl lg:max-w-5xl">
             <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#4B5563]">
               RetroKeys
             </p>

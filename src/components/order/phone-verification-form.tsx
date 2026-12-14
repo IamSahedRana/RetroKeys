@@ -86,7 +86,7 @@ export function PhoneVerificationForm({
   };
 
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-[884px] flex flex-col">
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex items-center justify-between">
         <Link
           href={ROUTES.home}

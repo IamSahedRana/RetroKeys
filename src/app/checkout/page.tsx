@@ -51,7 +51,7 @@ export default async function CheckoutPage() {
   if (!hasRequiredConfig) {
     return (
       <main className="min-h-screen bg-surface px-lg py-section flex items-center justify-center">
-        <div className="w-full max-w-[390px] bg-panel-grey border border-outline-variant rounded-lg p-xl text-center flex flex-col gap-md">
+        <div className="w-full max-w-[430px] bg-panel-grey border border-outline-variant rounded-lg p-xl text-center flex flex-col gap-md md:max-w-xl">
           <span className="material-symbols-outlined text-[32px] text-navy mx-auto" aria-hidden="true">
             wifi_off
           </span>
@@ -81,7 +81,7 @@ export default async function CheckoutPage() {
   }
 
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-[884px] flex flex-col pb-[96px]">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-[884px] flex flex-col pb-[96px]">
       <TrackOnMount event="checkout_view" meta={{ page: "checkout" }} />
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
         <div className="flex items-center justify-between">

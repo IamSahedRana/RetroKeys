@@ -51,7 +51,7 @@ export default async function TrackPage({
   const config = await getStoreConfig();
 
   return (
-    <main className="max-w-[390px] mx-auto bg-surface min-h-screen flex flex-col">
+    <main className="mx-auto w-full max-w-[430px] bg-surface md:max-w-3xl lg:max-w-5xl min-h-screen flex flex-col">
       <section
         aria-label="Track your order lookup"
         className="bg-navy text-on-navy px-lg pt-md pb-2xl flex flex-col gap-lg"

@@ -233,17 +233,19 @@ export function PaymentForm({ orderId, defaultPayerNumber = "", deliveryWindow }
         ) : null}
       </form>
 
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant shadow-sticky px-lg py-md z-30">
-        <button
-          type="submit"
-          form="payment-form"
-          disabled={isSubmitting}
-          className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
-        >
-          <span data-design-text-token="label-md">
-            {isSubmitting ? "Submitting..." : "Submit payment & place order"}
-          </span>
-        </button>
+      <div className="fixed bottom-0 left-0 right-0 z-30 w-full border-t border-outline-variant bg-surface/95 shadow-sticky backdrop-blur">
+        <div className="mx-auto w-full max-w-[430px] px-lg py-md md:max-w-3xl lg:max-w-5xl">
+          <button
+            type="submit"
+            form="payment-form"
+            disabled={isSubmitting}
+            className="w-full h-[48px] bg-navy hover:bg-navy-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-navy rounded-sm font-label text-label-md flex items-center justify-center gap-xs transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-md">
+              {isSubmitting ? "Submitting..." : "Submit payment & place order"}
+            </span>
+          </button>
+        </div>
       </div>
     </>
   );
