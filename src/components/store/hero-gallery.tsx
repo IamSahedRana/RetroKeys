@@ -7,11 +7,11 @@ import { ASSETS } from "@/lib/assets";
 import { track } from "@/lib/track";
 
 const slides = [
-  { ...ASSETS.hero03, fit: "cover" as const, bg: "" },
+  { ...ASSETS.hero02, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero08, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero09, fit: "contain" as const, bg: "bg-surface" },
-  { ...ASSETS.hero02, fit: "contain" as const, bg: "bg-surface" },
-  { ...ASSETS.hero04, fit: "cover" as const, bg: "" },
+  { ...ASSETS.hero03, fit: "contain" as const, bg: "bg-surface" },
+  { ...ASSETS.hero04, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero05, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero06, fit: "contain" as const, bg: "bg-surface" },
   { ...ASSETS.hero07, fit: "contain" as const, bg: "bg-surface" },
@@ -53,7 +53,7 @@ export function HeroGallery() {
 
   return (
     <section aria-label="Product gallery" className="w-full">
-      <div className="relative w-full h-[330px] md:h-[460px] lg:h-[560px] bg-backdrop-grey overflow-hidden">
+      <div className="relative w-full h-[380px] sm:h-[440px] md:h-[520px] lg:h-[620px] bg-surface overflow-hidden">
         <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="h-full w-full [&>div]:h-full">
           <CarouselContent className="ml-0 h-full">
             {slides.map((slide, index) => (
